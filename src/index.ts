@@ -1,0 +1,124 @@
+import type { App } from 'vue'
+
+// components
+import DpForm from './components/DpForm.vue'
+import DpFieldset from './components/DpFieldset.vue'
+import DpStep from './components/DpStep.vue'
+import DpTextInput from './components/DpTextInput.vue'
+import DpTextarea from './components/DpTextarea.vue'
+import DpBooleanInput from './components/DpBooleanInput.vue'
+import DpSingleInput from './components/DpSingleInput.vue'
+import DpMultipleInput from './components/DpMultipleInput.vue'
+import DpHiddenInput from './components/DpHiddenInput.vue'
+import DpNumberInput from './components/DpNumberInput.vue'
+import DpRangeInput from './components/DpRangeInput.vue'
+import DpCountryInput from './components/DpCountryInput.vue'
+import DpStateInput from './components/DpStateInput.vue'
+import DpAddress from './components/DpAddress.vue'
+import {
+  DpEmailInput,
+  DpUrlInput,
+  DpTelInput,
+  DpSearchInput,
+  DpPasswordInput,
+  DpColorInput,
+  DpDateInput,
+  DpTimeInput,
+  DpMonthInput,
+  DpWeekInput,
+  DpDatetimeLocalInput,
+} from './components/textFamily'
+
+// composables
+export { useDpForm, provideDpForm, createDpFormContext } from './composables/useDpFormContext'
+export { useDpInput } from './composables/useDpInput'
+export { useDpField } from './composables/useDpField'
+
+// validators
+export { validatorFactory } from './validators/validator'
+export type { Validator } from './validators/base'
+export { RegEx } from './validators/regex'
+export { Email } from './validators/email'
+export { NumberValidator } from './validators/number'
+export { Range } from './validators/range'
+export { Url } from './validators/url'
+export { Tel } from './validators/tel'
+export { Closure } from './validators/closure'
+
+// lists
+export { countries, getCountries } from './lists/countries'
+export { states, getStates } from './lists/states'
+
+// helpers
+export { htmlEscape, normalizeString, parseNumber, formatNumber } from './helpers/util'
+
+import './styles/depage-forms.css'
+
+export {
+  DpForm,
+  DpFieldset,
+  DpStep,
+  DpTextInput,
+  DpTextarea,
+  DpBooleanInput,
+  DpSingleInput,
+  DpMultipleInput,
+  DpHiddenInput,
+  DpNumberInput,
+  DpRangeInput,
+  DpCountryInput,
+  DpStateInput,
+  DpAddress,
+  DpEmailInput,
+  DpUrlInput,
+  DpTelInput,
+  DpSearchInput,
+  DpPasswordInput,
+  DpColorInput,
+  DpDateInput,
+  DpTimeInput,
+  DpMonthInput,
+  DpWeekInput,
+  DpDatetimeLocalInput,
+}
+
+const components = [
+  DpForm,
+  DpFieldset,
+  DpStep,
+  DpTextInput,
+  DpTextarea,
+  DpBooleanInput,
+  DpSingleInput,
+  DpMultipleInput,
+  DpHiddenInput,
+  DpNumberInput,
+  DpRangeInput,
+  DpCountryInput,
+  DpStateInput,
+  DpAddress,
+  DpEmailInput,
+  DpUrlInput,
+  DpTelInput,
+  DpSearchInput,
+  DpPasswordInput,
+  DpColorInput,
+  DpDateInput,
+  DpTimeInput,
+  DpMonthInput,
+  DpWeekInput,
+  DpDatetimeLocalInput,
+]
+
+/**
+ * Vue plugin. Usage:
+ *   app.use(DepageFormsVue)
+ */
+export default {
+  install(app: App) {
+    for (const c of components) {
+      app.component((c as any).name ?? c.__name, c)
+    }
+    return app
+  },
+}

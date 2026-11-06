@@ -1,0 +1,188 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useDpForm } from '../composables/useDpFormContext'
+import { htmlEscape } from '../helpers/util'
+
+export interface DpSingleInputProps {
+  name: string
+  modelValue?: string | null
+  formName?: string
+  list?: Record<string, string | Record<string, string>> | string[]
+  skin?: 'radio' | 'select'
+  label?: string
+  labelHtml?: string
+  title?: string
+  lang?: string
+  defaultValue?: string
+  marker?: string
+  required?: boolean
+  readonly?: boolean
+  disabled?: boolean
+  errorMessage?: string
+  helpMessage?: string
+  helpMessageHtml?: string
+  dataAttr?: Record<string, string>
+}
+
+const props = withDefaults(defineProps<DpSingleInputProps>(), {
+  modelValue: undefined,
+  formName: '',
+  list: () => ({}),
+  skin: 'radio',
+  label: undefined,
+  labelHtml: '',
+  title: '',
+  lang: '',
+  defaultValue: '',
+  marker: '*',
+  required: false,
+  readonly: false,
+  disabled: false,
+  errorMessage: 'Please choose an option',
+  helpMessage: '',
+  helpMessageHtml: '',
+  dataAttr: () => ({}),
+})
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string): void
+}>()
+
+const form = useDpForm()
+const internalValue = ref<string | null>(props.modelValue ?? null)
+const touched = ref(false)
+
+watch(() => props.modelValue, (v) => { internalValue.value = v ?? null })
+
+const effectiveValue = computed(() =>
+  internalValue.value !== null ? internalValue.value : props.defaultValue ?? '',
+)
+
+function validate(): boolean {
+  const value = effectiveValue.value
+  if (value === '') return !props.required
+  return listContains(props.list, value)
+}
+
+/** Recursively checks whether `value` exists as a selectable option key. */
+function listContains(list: DpSingleInputProps['list'], value: string): boolean {
+  if (Array.isArray(list)) {
+    return list.some((option, idx) => String(idx) === value)
+  }
+  for (const [key, option] of Object.entries(list)) {
+    if (option && typeof option === 'object') {
+      if (listContains(option as DpSingleInputProps['list'], value)) return true
+    } else if (String(key) === String(value)) {
+      return true
+    }
+  }
+  return false
+}
+
+if (form) {
+  form.register({
+    name: props.name,
+    validate,
+    getValue: () => (effectiveValue.value === '' ? null : effectiveValue.value),
+    getLabel: () => props.label ?? props.name,
+    setValue: (v: unknown) => { internalValue.value = v as string },
+    isDisabled: () => props.disabled,
+  })
+}
+
+function onPick(value: string) {
+  touched.value = true
+  internalValue.value = value
+  emit('update:modelValue', value)
+}
+
+const errorVisible = computed(
+  () => touched.value && !validate() && Boolean(props.errorMessage),
+)
+const resolvedFormName = computed(() => form?.formName ?? props.formName)
+const formId = computed(() =>
+  resolvedFormName.value ? `${resolvedFormName.value}-${props.name}` : undefined,
+)
+const labelHtml = computed(() => props.labelHtml || htmlEscape(props.label ?? props.name))
+const markerHtml = computed(() => (props.required ? ` <em>${htmlEscape(props.marker)}</em>` : ''))
+
+const classes = computed(() => {
+  let c = 'input-single'
+  if (props.required) c += ' required'
+  if (props.disabled) c += ' disabled'
+  if (props.readonly) c += ' readonly'
+  if (touched.value && !validate()) c += ' error'
+  c += ' skin-' + htmlEscape(props.skin)
+  return c.trim()
+})
+
+const entries = computed(() => Object.entries(props.list))
+
+// Recursively render <option>/<optgroup> elements, supporting nested lists
+// (optgroups) and both associative and array (index-as-value) lists.
+function renderList(list: Record<string, string | Record<string, string>>, value: string): string {
+  let html = ''
+  for (const [key, option] of Object.entries(list)) {
+    if (option && typeof option === 'object') {
+      html += `<optgroup label="${htmlEscape(key)}">${renderList(option as Record<string, string>, value)}</optgroup>`
+    } else {
+      const selected = String(key) === String(value) ? ' selected' : ''
+      html += `<option value="${htmlEscape(key)}"${selected}>${htmlEscape(option as string)}</option>`
+    }
+  }
+  return html
+}
+const selectHtml = computed(() =>
+  renderList(normalizeList(props.list), effectiveValue.value),
+)
+
+// Normalize an array list to an object keyed by index (matches PHP behaviour
+// for non-associative lists).
+function normalizeList(
+  list: DpSingleInputProps['list'],
+): Record<string, string | Record<string, string>> {
+  if (Array.isArray(list)) {
+    return Object.fromEntries(list.map((option, idx) => [String(idx), option]))
+  }
+  return list
+}
+</script>
+
+<template>
+  <p :id="formId" :class="classes" :title="title || undefined" :lang="lang || undefined" v-bind="$attrs">
+    <template v-if="skin === 'select'">
+      <label>
+        <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
+        <select
+          :name="name"
+          :required="required || undefined"
+          :disabled="disabled || undefined"
+          @change="onPick(($event.target as HTMLSelectElement).value)"
+          v-html="selectHtml"
+        ></select>
+      </label>
+    </template>
+    <template v-else>
+      <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
+      <span>
+        <span v-for="[key, option] in entries" :key="key">
+          <label :class="'input-single-option-' + String(key).replace(/ /g, '-')" :title="option">
+            <input
+              type="radio"
+              :name="name"
+              :value="key"
+              :checked="String(key) === String(effectiveValue)"
+              :required="required || undefined"
+              :disabled="disabled || undefined"
+              @change="onPick(key)"
+            />
+            <span>{{ option }}</span>
+          </label>
+        </span>
+      </span>
+    </template>
+    <span v-if="errorVisible" class="errormessage">{{ errorMessage }}</span>
+    <span v-if="helpMessage" class="helpMessage">{{ helpMessage }}</span>
+    <span v-else-if="helpMessageHtml" class="helpMessage" v-html="helpMessageHtml" />
+  </p>
+</template>
