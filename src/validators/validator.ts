@@ -10,17 +10,65 @@ import { Closure } from './closure'
 export type { Validator }
 
 /**
+ * JSON validator spec as returned by `HtmlForm::toJson()` (the serialized
+ * form document). Validators that can not be executed on the client are
+ * flagged with `serverOnly: true`.
+ */
+export interface ValidatorSpec {
+  type: string
+  pattern?: string
+  patternAttribute?: string
+  class?: string
+  serverOnly?: boolean
+}
+
+/**
+ * Turns a JSON validator spec into a client-side validator.
+ *
+ * "serverOnly" validators (PHP closures, custom validator classes) return the
+ * permissive base validator: the server remains authoritative for them.
+ */
+export function validatorFromSpec(spec: ValidatorSpec | null | undefined): Validator {
+  if (!spec || spec.serverOnly) {
+    return new Validator()
+  }
+
+  switch (spec.type) {
+    case 'regex':
+      return validatorFactory(spec.pattern ?? undefined)
+    case 'email':
+    case 'number':
+    case 'range':
+    case 'url':
+    case 'tel':
+      return validatorFactory(spec.type)
+    default:
+      return new Validator()
+  }
+}
+
+/**
  * Static validator factory. Picks the validator type depending on `spec`:
  *
  * - `/regex/`  -> RegEx validator (delimiter-aware)
  * - RegExp     -> RegEx validator
  * - function   -> Closure validator
  * - string     -> named validator (email, number, range, url, tel)
+ * - spec object -> validatorFromSpec()
  * - otherwise  -> a basic (pass-through) validator
  */
 export function validatorFactory(
-  spec: string | RegExp | ((value: unknown, parameters?: Record<string, unknown>) => boolean) | undefined,
+  spec:
+    | string
+    | RegExp
+    | ValidatorSpec
+    | ((value: unknown, parameters?: Record<string, unknown>) => boolean)
+    | undefined,
 ): Validator {
+  if (spec != null && typeof spec === 'object' && !(spec instanceof RegExp)) {
+    return validatorFromSpec(spec as ValidatorSpec)
+  }
+
   if (spec == null) {
     return new Validator()
   }

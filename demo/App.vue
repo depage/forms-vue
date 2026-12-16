@@ -8,6 +8,7 @@ import Reallife from './examples/Reallife.vue'
 import Closure from './examples/Closure.vue'
 import Populate from './examples/Populate.vue'
 import Showcase from './examples/Showcase.vue'
+import Richtext from './examples/Richtext.vue'
 
 interface Example {
   id: string
@@ -24,6 +25,7 @@ const examples: Example[] = [
   { id: 'closure', label: 'Closure', component: markRaw(Closure) },
   { id: 'populate', label: 'Populate', component: markRaw(Populate) },
   { id: 'showcase', label: 'Showcase', component: markRaw(Showcase) },
+  { id: 'richtext', label: 'Richtext', component: markRaw(Richtext) },
 ]
 
 const currentId = ref('home')

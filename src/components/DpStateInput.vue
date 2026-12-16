@@ -21,6 +21,7 @@ export interface DpStateInputProps {
   helpMessage?: string
   helpMessageHtml?: string
   dataAttr?: Record<string, string>
+  externalError?: string
 }
 
 const props = withDefaults(defineProps<DpStateInputProps>(), {
@@ -39,6 +40,7 @@ const props = withDefaults(defineProps<DpStateInputProps>(), {
   helpMessage: '',
   helpMessageHtml: '',
   dataAttr: () => ({}),
+  externalError: '',
 })
 
 const emit = defineEmits<{
@@ -76,6 +78,7 @@ function validate(): boolean {
 if (form) {
   form.register({
     name: props.name,
+    touch: () => { touched.value = true },
     validate,
     getValue: () => (effectiveValue.value === '' ? null : effectiveValue.value),
     getLabel: () => props.label ?? props.name,
@@ -120,7 +123,7 @@ const entries = computed(() => Object.entries(options.value))
         <option v-for="[code, name] in entries" :key="code" :value="code" :selected="String(code) === String(effectiveValue)">{{ name }}</option>
       </select>
     </label>
-    <span v-if="errorVisible" class="errormessage">{{ errorMessage }}</span>
+    <span v-if="errorVisible || externalError" class="errormessage">{{ externalError || errorMessage }}</span>
     <span v-if="helpMessage" class="helpMessage">{{ helpMessage }}</span>
     <span v-else-if="helpMessageHtml" class="helpMessage" v-html="helpMessageHtml" />
   </p>

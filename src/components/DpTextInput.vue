@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useDpInput } from '../composables/useDpInput'
 import { useDpForm } from '../composables/useDpFormContext'
 import { normalizeString, htmlEscape } from '../helpers/util'
+import type { ValidatorSpec } from '../validators/validator'
 
 export interface DpTextInputProps {
   name: string
@@ -29,8 +30,9 @@ export interface DpTextInputProps {
   errorMessage?: string
   helpMessage?: string
   helpMessageHtml?: string
-  validator?: string | RegExp | ((value: unknown) => boolean)
+  validator?: string | RegExp | ValidatorSpec | ((value: unknown) => boolean)
   dataAttr?: Record<string, string>
+  externalError?: string
 }
 
 const props = withDefaults(defineProps<DpTextInputProps>(), {
@@ -59,6 +61,7 @@ const props = withDefaults(defineProps<DpTextInputProps>(), {
   helpMessageHtml: '',
   validator: undefined,
   dataAttr: () => ({}),
+  externalError: '',
 })
 
 const emit = defineEmits<{
@@ -87,6 +90,7 @@ const ui = useDpInput(props, config)
 if (form) {
   form.register({
     name: props.name,
+    touch: () => ui.markTouched(),
     validate: () => ui.validate(),
     getValue: () => internalValue.value,
     getLabel: () => props.label ?? props.name,
@@ -144,6 +148,21 @@ const listHtml = computed(() => {
 const labelHtml = computed(() => props.labelHtml || htmlEscape(props.label ?? props.name))
 const markerHtml = computed(() => (props.required ? ` <em>${htmlEscape(props.marker)}</em>` : ''))
 const showList = computed(() => Boolean(props.list && resolvedFormName.value))
+
+// HTML5 pattern attribute — from a "/regex/" string or a validator spec
+const patternAttribute = computed(() => {
+  const validator = props.validator
+  if (typeof validator === 'string' && validator.startsWith('/') && validator.endsWith('/')) {
+    return validator.slice(1, -1)
+  }
+  if (validator && typeof validator === 'object' && !(validator instanceof RegExp)) {
+    const spec = validator as ValidatorSpec
+    if (spec.type === 'regex' && !spec.serverOnly) {
+      return spec.patternAttribute ?? spec.pattern?.replace(/^\/(.*)\/[a-z]*$/s, '$1')
+    }
+  }
+  return undefined
+})
 </script>
 
 <template>
@@ -169,14 +188,19 @@ const showList = computed(() => Boolean(props.list && resolvedFormName.value))
         :autocomplete="autocomplete == null ? undefined : (typeof autocomplete === 'string' ? autocomplete : autocomplete ? 'on' : 'off')"
         :maxlength="typeof maxlength === 'number' && maxlength ? maxlength : undefined"
         :placeholder="placeholder || undefined"
-        :pattern="(typeof validator === 'string' && validator.startsWith('/') && validator.endsWith('/')) ? validator.slice(1, -1) : undefined"
+        :pattern="patternAttribute"
         :list="list ? (resolvedFormName ? resolvedFormName + '-' + name + '-list' : undefined) : undefined"
         @input="onInput"
         @blur="onBlur"
       />
       <span v-if="showList" v-html="listHtml" />
     </label>
-    <span v-if="ui.errorMessageVisible.value" class="errormessage">{{ errorMessage }}</span>
+    <!-- appended content inside the wrapper paragraph — the doc
+         properties file fields put their "choose" button here (the
+         legacy inserted it after the label), position: absolute
+         relative to the wrapper -->
+    <slot />
+    <span v-if="ui.errorMessageVisible.value" class="errormessage">{{ ui.errorText.value }}</span>
     <span v-if="helpMessage" class="helpMessage">{{ helpMessage }}</span>
     <span v-else-if="helpMessageHtml" class="helpMessage" v-html="helpMessageHtml" />
   </p>

@@ -28,6 +28,7 @@ watch(() => props.modelValue, (v) => { internalValue.value = v ?? null })
 if (form) {
   form.register({
     name: props.name,
+    touch: () => {},
     validate: () => true,
     getValue: () => internalValue.value,
     getLabel: () => props.name,

@@ -47,6 +47,8 @@ export interface InputResult {
   validate: () => boolean
   markTouched: () => void
   errorMessageVisible: ComputedRef<boolean>
+  /** Message to render as `.errormessage` (client or server-side). */
+  errorText: ComputedRef<string>
 }
 
 /**
@@ -75,6 +77,8 @@ export function useDpInput(
     errorMessage?: string
     defaultValue?: unknown
     skin?: string
+    /** Server-side error for this field (shown regardless of `touched`). */
+    externalError?: string
   },
   config: InputTypeConfig,
 ): InputResult {
@@ -130,7 +134,7 @@ export function useDpInput(
     if (config.required.value) c += ' required'
     if (config.disabled.value) c += ' disabled'
     if (config.readonly.value) c += ' readonly'
-    if (touched.value && !validate()) c += ' error'
+    if (props.externalError || (touched.value && !validate())) c += ' error'
     if (config.skin?.value) c += ' skin-' + htmlEscape(config.skin.value)
     if (props.class) c += ' ' + htmlEscape(props.class)
     return c.trim()
@@ -177,10 +181,12 @@ export function useDpInput(
 
   const errorMessageVisible = computed(
     () =>
-      touched.value &&
-      !valid.value &&
-      Boolean(props.errorMessage),
+      (touched.value && !valid.value && Boolean(props.errorMessage)) ||
+      Boolean(props.externalError),
   )
+
+  // server-side errors take precedence — they are authoritative
+  const errorText = computed(() => props.externalError || props.errorMessage || '')
 
   return {
     classes,
@@ -191,5 +197,6 @@ export function useDpInput(
     validate,
     markTouched,
     errorMessageVisible,
+    errorText,
   }
 }

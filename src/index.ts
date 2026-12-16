@@ -15,6 +15,9 @@ import DpRangeInput from './components/DpRangeInput.vue'
 import DpCountryInput from './components/DpCountryInput.vue'
 import DpStateInput from './components/DpStateInput.vue'
 import DpAddress from './components/DpAddress.vue'
+import DpStepNav from './components/DpStepNav.vue'
+import DpServerForm from './server/DpServerForm.vue'
+import DpServerElement from './server/DpServerElement.vue'
 import {
   DpEmailInput,
   DpUrlInput,
@@ -31,11 +34,41 @@ import {
 
 // composables
 export { useDpForm, provideDpForm, createDpFormContext } from './composables/useDpFormContext'
+export type {
+  DpFormContext,
+  DpFieldRegistration,
+  DpStepRegistration,
+  StepNavEntry,
+  ServerStepNav,
+} from './composables/useDpFormContext'
+
+// server-side forms (HtmlForm::toJson() documents)
+export {
+  isServerSchema,
+  collectServerErrors,
+  findInput,
+  withCsrfToken,
+  withModelValue,
+} from './server/schema'
+export type {
+  ServerFormSchema,
+  ServerFormOptions,
+  ServerElement,
+  ServerInputElement,
+  ServerContainerElement,
+  ServerHtmlElement,
+  ServerStepNavElement,
+  ServerStep,
+  ServerCsrf,
+  ServerFormState,
+} from './server/schema'
+export { toProps as serverElementProps, toVueProp, UNSUPPORTED_ELEMENTS } from './server/props'
 export { useDpInput } from './composables/useDpInput'
 export { useDpField } from './composables/useDpField'
 
 // validators
-export { validatorFactory } from './validators/validator'
+export { validatorFactory, validatorFromSpec } from './validators/validator'
+export type { ValidatorSpec } from './validators/validator'
 export type { Validator } from './validators/base'
 export { RegEx } from './validators/regex'
 export { Email } from './validators/email'
@@ -69,6 +102,9 @@ export {
   DpCountryInput,
   DpStateInput,
   DpAddress,
+  DpStepNav,
+  DpServerForm,
+  DpServerElement,
   DpEmailInput,
   DpUrlInput,
   DpTelInput,
@@ -97,6 +133,8 @@ const components = [
   DpCountryInput,
   DpStateInput,
   DpAddress,
+  DpStepNav,
+  DpServerForm,
   DpEmailInput,
   DpUrlInput,
   DpTelInput,

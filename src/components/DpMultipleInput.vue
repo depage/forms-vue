@@ -22,6 +22,7 @@ export interface DpMultipleInputProps {
   helpMessage?: string
   helpMessageHtml?: string
   dataAttr?: Record<string, string>
+  externalError?: string
 }
 
 const props = withDefaults(defineProps<DpMultipleInputProps>(), {
@@ -42,6 +43,7 @@ const props = withDefaults(defineProps<DpMultipleInputProps>(), {
   helpMessage: '',
   helpMessageHtml: '',
   dataAttr: () => ({}),
+  externalError: '',
 })
 
 const emit = defineEmits<{
@@ -93,6 +95,7 @@ function validate(): boolean {
 if (form) {
   form.register({
     name: props.name,
+    touch: () => { touched.value = true },
     validate,
     getValue: () => selectedValues.value,
     getLabel: () => props.label ?? props.name,
@@ -188,7 +191,7 @@ function normalizeList(
         </span>
       </span>
     </template>
-    <span v-if="errorVisible" class="errormessage">{{ errorMessage }}</span>
+    <span v-if="errorVisible || externalError" class="errormessage">{{ externalError || errorMessage }}</span>
     <span v-if="helpMessage" class="helpMessage">{{ helpMessage }}</span>
     <span v-else-if="helpMessageHtml" class="helpMessage" v-html="helpMessageHtml" />
   </p>

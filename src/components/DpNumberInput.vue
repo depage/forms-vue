@@ -31,6 +31,7 @@ export interface DpNumberInputProps {
   helpMessageHtml?: string
   validator?: string | RegExp | ((value: unknown) => boolean)
   dataAttr?: Record<string, string>
+  externalError?: string
 }
 
 const props = withDefaults(defineProps<DpNumberInputProps>(), {
@@ -58,6 +59,7 @@ const props = withDefaults(defineProps<DpNumberInputProps>(), {
   helpMessageHtml: '',
   validator: undefined,
   dataAttr: () => ({}),
+  externalError: '',
 })
 
 const emit = defineEmits<{
@@ -102,6 +104,7 @@ function validate(): boolean {
 if (form) {
   form.register({
     name: props.name,
+    touch: () => ui.markTouched(),
     validate: () => validate(),
     getValue: () => internalValue.value,
     getLabel: () => props.label ?? props.name,
@@ -163,7 +166,7 @@ const markerHtml = computed(() => (props.required ? ` <em>${htmlEscape(props.mar
         @blur="onBlur"
       />
     </label>
-    <span v-if="errorVisible" class="errormessage">{{ errorMessage }}</span>
+    <span v-if="errorVisible || externalError" class="errormessage">{{ externalError || errorMessage }}</span>
     <span v-if="helpMessage" class="helpMessage">{{ helpMessage }}</span>
     <span v-else-if="helpMessageHtml" class="helpMessage" v-html="helpMessageHtml" />
   </p>

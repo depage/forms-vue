@@ -32,6 +32,7 @@ export interface DpTextareaProps {
   helpMessageHtml?: string
   validator?: string | RegExp | ((value: unknown) => boolean)
   dataAttr?: Record<string, string>
+  externalError?: string
 }
 
 const props = withDefaults(defineProps<DpTextareaProps>(), {
@@ -61,6 +62,7 @@ const props = withDefaults(defineProps<DpTextareaProps>(), {
   helpMessageHtml: '',
   validator: undefined,
   dataAttr: () => ({}),
+  externalError: '',
 })
 
 const emit = defineEmits<{
@@ -88,6 +90,7 @@ const ui = useDpInput(props, config)
 if (form) {
   form.register({
     name: props.name,
+    touch: () => ui.markTouched(),
     validate: () => ui.validate(),
     getValue: () => internalValue.value,
     getLabel: () => props.label ?? props.name,
@@ -143,7 +146,7 @@ const markerHtml = computed(() => (props.required ? ` <em>${htmlEscape(props.mar
         @blur="onBlur"
       >{{ displayValue }}</textarea>
     </label>
-    <span v-if="ui.errorMessageVisible.value" class="errormessage">{{ errorMessage }}</span>
+    <span v-if="ui.errorMessageVisible.value" class="errormessage">{{ ui.errorText.value }}</span>
     <span v-if="helpMessage" class="helpMessage">{{ helpMessage }}</span>
     <span v-else-if="helpMessageHtml" class="helpMessage" v-html="helpMessageHtml" />
   </p>

@@ -20,6 +20,7 @@ export interface DpBooleanInputProps {
   helpMessage?: string
   helpMessageHtml?: string
   dataAttr?: Record<string, string>
+  externalError?: string
 }
 
 const props = withDefaults(defineProps<DpBooleanInputProps>(), {
@@ -37,6 +38,7 @@ const props = withDefaults(defineProps<DpBooleanInputProps>(), {
   helpMessage: '',
   helpMessageHtml: '',
   dataAttr: () => ({}),
+  externalError: '',
 })
 
 const emit = defineEmits<{
@@ -62,6 +64,7 @@ function validate(): boolean {
 if (form) {
   form.register({
     name: props.name,
+    touch: () => { touched.value = true },
     validate,
     getValue: () => internalValue.value,
     getLabel: () => props.label ?? props.name,
@@ -113,7 +116,7 @@ const markerHtml = computed(() => (props.required ? ` <em>${htmlEscape(props.mar
       />
       <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
     </label>
-    <span v-if="errorVisible" class="errormessage">{{ errorMessage }}</span>
+    <span v-if="errorVisible || externalError" class="errormessage">{{ externalError || errorMessage }}</span>
     <span v-if="helpMessage" class="helpMessage">{{ helpMessage }}</span>
     <span v-else-if="helpMessageHtml" class="helpMessage" v-html="helpMessageHtml" />
   </p>

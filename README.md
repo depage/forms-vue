@@ -52,10 +52,13 @@ value (string / number / boolean / array), mirroring the PHP `setValue()` +
 
 | Component | Mirrors PHP | Notes |
 |---|---|---|
-| `DpForm` | `HtmlForm` | Renders `<form class="depage-form">`; exposes `validate()`, `getValues()`, `getValuesWithLabel()` via `defineExpose`. Provides the form context to nested inputs. |
+| `DpForm` | `HtmlForm` | Renders `<form class="depage-form">`; exposes `validate()`, `getValues()`, `getValuesWithLabel()`, `getSteps()`, `goToStep()` via `defineExpose`. Provides the form context to nested inputs. |
 | `DpFieldset` | `Fieldset` | Renders `<fieldset>` + `<legend>`. |
-| `DpStep` | `Step` | Groups elements; renders children only (no wrapper). `active` toggles visibility. |
+| `DpStep` | `Step` | Groups elements; renders children only (no wrapper). Registers itself with the form; with `step-navigation` only the current step is rendered. |
+| `DpStepNav` | `Stepnav` | Renders `<ol class="stepnav">` with the current/valid/invalid step state. |
 | `DpAddress` | `Address` | A fieldset composing address inputs (address1/address2/zip/city/country/state). |
+| `DpServerForm` | `HtmlForm::toJson()` | Rebuilds a form defined in PHP from its JSON document (see below). |
+| `DpServerElement` | — | Recursive renderer used by `DpServerForm`. |
 
 ### Inputs
 
@@ -83,7 +86,32 @@ value (string / number / boolean / array), mirroring the PHP `setValue()` +
 | `DpCountryInput` | select | string |
 | `DpStateInput` | select | string |
 
-Richtext is planned but **not yet implemented** (see `vue/PLAN.md`).
+### Richtext — `@depage/forms-vue/richtext`
+
+`DpRichtext` is a tiptap editor field in the depage-forms markup
+(`p.input-richtext > .textarea > .textarea-content`, floating format
+toolbar over the selection). It ships as a separate entry, so the
+tiptap bundle stays out of the main one — load it where a richtext
+field is used (depage-cms loads it async, with the first field):
+
+```ts
+import { DpRichtext } from '@depage/forms-vue/richtext'
+```
+
+- The `allowedTags` list is the editor schema — only those tags exist
+  in the document; `"tag.class"` entries keep their class.
+- The value is an html fragment whose elements carry `data-dbid`
+  attributes (the depage xml database ids). Nodes the editor creates
+  get negative placeholder ids; after a save the host puts the
+  database ids back through the exposed `replaceDbidIds()` (and reads
+  the remapped content with `getHtml()`), so the next save matches
+  the nodes by their id instead of storing them again.
+- The optional `linkEditor` prop takes over link editing — the host
+  shows its url dialogue and resolves the request with the new href
+  (`""` removes the link) or `null` (cancel). Without it the browser
+  prompt stands in.
+- Peer dependencies: the `@tiptap/*` packages (^3) and `linkifyjs`
+  (^4) — resolved from the host application, single instances.
 
 ## Shared props
 
