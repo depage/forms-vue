@@ -30,4 +30,15 @@ export interface DpRichtextProps {
   table?: boolean
   /** the host link dialogue — without it the browser prompt stands in */
   linkEditor?: (request: DpRichtextLinkRequest) => void
+  /**
+   * the drag & drop schemes the editor accepts as link drops — a tree
+   * node drag whose href starts with "scheme://" lands as a link with
+   * the dragged label as the text (the href itself when the payload
+   * carries none). The default accepts the depage protocols
+   * ("pageref", "libref"); an empty list switches the drop off — the
+   * browser default takes over. The schema decides the rest: a field
+   * whose allowedTags lack the "a" cannot hold a link, its drops keep
+   * the default.
+   */
+  dropSchemes?: string[]
 }

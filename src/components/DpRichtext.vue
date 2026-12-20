@@ -35,6 +35,11 @@
   resolves the request with the new href ("" removes the link) or null
   (cancel). Without the prop the browser prompt stands in.
 
+  Tree drags dropped onto the editor land as links (the depage node
+  payload beside the href carries the label — the page name — which
+  becomes the link text); the dropSchemes prop sets the accepted
+  schemes. A drag none of them accepts keeps the prosemirror default.
+
   The existing link attributes (class, data-dbid) survive a change;
   double-clicking a link edits exactly it.
 -->
@@ -90,6 +95,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import type { Editor } from '@tiptap/core'
+import type { EditorView } from '@tiptap/pm/view'
 import {
     applyDbidIds,
     buildTipTapExtensions,
@@ -109,6 +115,7 @@ const props = withDefaults(defineProps<DpRichtextProps>(), {
   allowedTags: () => [],
   table: false,
   linkEditor: undefined,
+  dropSchemes: () => ['pageref', 'libref'],
 })
 
 const emit = defineEmits<{
@@ -558,6 +565,124 @@ function onDblClick(event: MouseEvent): void {
 }
 // }}}
 
+// {{{ drag & drop
+/**
+ * the host's tree drags — the depage-cms trees carry a node as a JSON
+ * payload beside the href (application/x-depage-node: {href, label,
+ * type}). A drag the dropSchemes accept lands as a link — the href as
+ * the link, the dragged label as the text (the href itself when the
+ * payload carries none); the schema decides the rest — a field whose
+ * allowedTags lack the "a" cannot hold a link, its drops keep the
+ * default. A foreign drag (a plain text selection) keeps the
+ * prosemirror default — it lands as text.
+ */
+
+// the custom type the tree drags carry the node payload as
+const DRAG_NODE_TYPE = 'application/x-depage-node'
+
+interface DragNodePayload {
+  href?: string
+  label?: string
+}
+
+/**
+ * the node payload a drag carries — null for a foreign drag or a
+ * malformed payload
+ */
+function readDragNode(dataTransfer: DataTransfer): DragNodePayload | null {
+  let raw: string
+
+  try {
+    raw = dataTransfer.getData(DRAG_NODE_TYPE)
+  } catch (e) {
+    return null
+  }
+
+  if (!raw) {
+    return null
+  }
+
+  try {
+    const node = JSON.parse(raw)
+
+    if (node && typeof node === 'object' && typeof node.href === 'string' && node.href !== '') {
+      return node as DragNodePayload
+    }
+
+    return null
+  } catch (e) {
+    return null
+  }
+}
+
+/**
+ * the handleDrop editor prop — prosemirror asks it before it inserts
+ * the drop itself: true means handled (the event is prevented, the
+ * default text insertion never runs). The insertion is the same
+ * content the link dialogue produces — a text node with the link mark
+ * — at the drop point; the dbid extension gives the new mark its
+ * placeholder id, the save remap carries on as usual.
+ */
+function onDepageDrop(view: EditorView, event: DragEvent): boolean {
+  const ed = editor.value
+
+  if (!ed || !ed.isEditable) {
+    return false
+  }
+
+  // the link mark carries the drop — a schema without one cannot hold
+  // a link
+  const linkMark = view.state.schema.marks.link
+
+  if (!linkMark) {
+    return false
+  }
+
+  const dataTransfer = event.dataTransfer
+
+  if (!dataTransfer) {
+    return false
+  }
+
+  // the depage payload first — the text/plain href is the fallback
+  // (a drag without the payload: the href becomes the text)
+  const node = readDragNode(dataTransfer)
+  const href = node ? node.href : dataTransfer.getData('text/plain')
+
+  if (!href) {
+    return false
+  }
+
+  // the scheme filter — the host's dropSchemes
+  const separator = href.indexOf('://')
+
+  if (separator < 1 || props.dropSchemes.indexOf(href.slice(0, separator)) === -1) {
+    return false
+  }
+
+  // the drop point — without one the default insertion would fail
+  // the same way
+  const coords = view.posAtCoords({ left: event.clientX, top: event.clientY })
+
+  if (!coords) {
+    return false
+  }
+
+  const text = node && typeof node.label === 'string' && node.label !== '' ? node.label : href
+
+  ed.commands.insertContentAt(coords.pos, {
+    type: 'text',
+    text: text,
+    // the prosemirror json spelling — markFromJSON reads attrs
+    marks: [{ type: 'link', attrs: { href: href } }],
+  })
+
+  view.focus()
+
+  return true
+}
+// }}}
+
 // {{{ value sync
 /**
  * semantic html comparison — the editor normalizes the content
@@ -714,6 +839,9 @@ const editor = useEditor({
     // pasted content gets the same cleanup as the content the
     // editor is initialized with
     transformPastedHTML: (html: string) => removeTrailingBreaks(html),
+    // the host's tree drags land as links (see onDepageDrop) —
+    // prosemirror asks this before its own text insertion
+    handleDrop: (view, event) => onDepageDrop(view, event),
   },
   onUpdate: () => {
     emitUpdate()
