@@ -476,8 +476,9 @@ function editLink(ed: Editor, currentHref?: string): void {
 
   const resolve = (value: string | null): void => {
     if (value === null) {
-      // cancelled — the editor takes the focus back (the legacy did)
-      ed.focus()
+      // cancelled — the editor takes the focus back (the legacy did).
+      // Tiptap 3 has no editor.focus(): focus is a command
+      ed.commands.focus()
       return
     }
 
