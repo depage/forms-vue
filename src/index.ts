@@ -41,6 +41,8 @@ export type {
   StepNavEntry,
   ServerStepNav,
 } from './composables/useDpFormContext'
+export { useDpIcons, provideDpIcons, DpIconsKey } from './composables/useDpIcons'
+export type { DpIconRegistry } from './composables/useDpIcons'
 
 // server-side forms (HtmlForm::toJson() documents)
 export {

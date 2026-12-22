@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, type Component } from 'vue'
 import { useDpForm } from '../composables/useDpFormContext'
+import { useDpIcons } from '../composables/useDpIcons'
 import { htmlEscape } from '../helpers/util'
 
 export interface DpSingleInputProps {
@@ -23,6 +24,13 @@ export interface DpSingleInputProps {
   helpMessageHtml?: string
   dataAttr?: Record<string, string>
   externalError?: string
+  /**
+   * Per-option icons: option key → icon name. The name is resolved in the
+   * host-provided icon registry (`useDpIcons`); an unknown name — or no
+   * registry — renders no icon. Rendered inline in each radio label, so
+   * the icon takes its color from the css `color` property.
+   */
+  icons?: Record<string, string>
 }
 
 const props = withDefaults(defineProps<DpSingleInputProps>(), {
@@ -51,6 +59,7 @@ const emit = defineEmits<{
 }>()
 
 const form = useDpForm()
+const dpIcons = useDpIcons()
 const internalValue = ref<string | null>(props.modelValue ?? null)
 const touched = ref(false)
 
@@ -121,6 +130,16 @@ const classes = computed(() => {
 
 const entries = computed(() => Object.entries(props.list))
 
+/**
+ * The icon component of an option, or `undefined` without one — the
+ * option's icon name resolved in the host-provided registry. Rendered
+ * inline in the label, so css colors it (currentColor).
+ */
+function iconFor(key: string): Component | undefined {
+  const name = props.icons?.[key]
+  return name !== undefined ? dpIcons?.[name] : undefined
+}
+
 // Recursively render <option>/<optgroup> elements, supporting nested lists
 // (optgroups) and both associative and array (index-as-value) lists.
 function renderList(list: Record<string, string | Record<string, string>>, value: string): string {
@@ -179,7 +198,7 @@ function normalizeList(
               :disabled="disabled || undefined"
               @change="onPick(key)"
             />
-            <span>{{ option }}</span>
+            <span><component :is="iconFor(key)" v-if="iconFor(key)" class="input-single-icon" />{{ option }}</span>
           </label>
         </span>
       </span>

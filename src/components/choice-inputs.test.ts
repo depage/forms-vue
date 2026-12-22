@@ -1,9 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
 import DpBooleanInput from './DpBooleanInput.vue'
 import DpTextarea from './DpTextarea.vue'
 import DpSingleInput from './DpSingleInput.vue'
 import DpMultipleInput from './DpMultipleInput.vue'
+import { DpIconsKey } from '../composables/useDpIcons'
 
 describe('DpBooleanInput', () => {
   it('renders a checkbox', () => {
@@ -64,6 +66,49 @@ describe('DpSingleInput', () => {
     })
     const radios = wrapper.findAll('input')
     expect(radios[1].attributes('checked')).toBeDefined()
+  })
+})
+
+describe('DpSingleInput icons', () => {
+  const StubIcon = defineComponent({ render: () => h('svg') })
+
+  it("renders each option's icon from the provided registry", () => {
+    const wrapper = mount(DpSingleInput, {
+      props: {
+        name: 'align',
+        list: { '0': 'Left', '50': 'Center' },
+        icons: { '0': 'align-left', '50': 'align-center' },
+      },
+      global: {
+        provide: {
+          [DpIconsKey]: { 'align-left': StubIcon, 'align-center': StubIcon },
+        },
+      },
+    })
+    // one icon per option, inside the option label
+    expect(wrapper.findAll('.input-single-icon').length).toBe(2)
+    expect(wrapper.html()).toContain('input-single-icon')
+  })
+
+  it('renders no icon without a registry, and none for an unknown name', () => {
+    const withoutRegistry = mount(DpSingleInput, {
+      props: { name: 'align', list: { '0': 'Left' }, icons: { '0': 'align-left' } },
+    })
+    expect(withoutRegistry.findAll('.input-single-icon').length).toBe(0)
+
+    const withRegistry = mount(DpSingleInput, {
+      props: { name: 'align', list: { '0': 'Left' }, icons: { '0': 'no-such-icon' } },
+      global: { provide: { [DpIconsKey]: { 'align-left': StubIcon } } },
+    })
+    expect(withRegistry.findAll('.input-single-icon').length).toBe(0)
+  })
+
+  it('renders no icons for a field without the icons prop', () => {
+    const wrapper = mount(DpSingleInput, {
+      props: { name: 'lang', formName: 'f', list: { en: 'English', de: 'German' } },
+      global: { provide: { [DpIconsKey]: { 'align-left': StubIcon } } },
+    })
+    expect(wrapper.findAll('.input-single-icon').length).toBe(0)
   })
 })
 
