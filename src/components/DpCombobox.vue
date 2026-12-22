@@ -73,12 +73,32 @@ const values = computed<string[]>(() => {
     return Array.isArray(props.modelValue) ? props.modelValue : []
   }
 
-  if (props.modelValue === null || props.modelValue === undefined || props.modelValue === '') {
+  if (props.modelValue === null || props.modelValue === undefined) {
     return []
+  }
+
+  if (props.modelValue === '') {
+    // the empty value is a real option when the list carries one
+    // (the colorscheme "Default") — the field holds it then, its
+    // label shows as the gray placeholder below
+    return props.options.some((option) => option.value === '') ? [''] : []
   }
 
   return [props.modelValue as string]
 })
+
+/**
+ * The empty-value option of the list — the "Default" the field falls
+ * back to. It stays a selectable entry (it is the only way back to
+ * the default state after a real value is picked); while the field
+ * holds it, the input shows its label as a gray placeholder instead
+ * of a picked value.
+ */
+const defaultOption = computed<ListOption | null>(() => props.options.find((option) => option.value === '') ?? null)
+
+const showingDefault = computed(
+  () => !props.multiple && props.modelValue === '' && defaultOption.value !== null,
+)
 
 const selectedOptions = computed<ListOption[]>(() =>
   values.value.map(
@@ -124,6 +144,12 @@ const displayValue = computed(() => {
     return query.value
   }
 
+  // the default (the empty value) shows as the gray placeholder, not
+  // as the text of the input
+  if (showingDefault.value) {
+    return ''
+  }
+
   return selectedOptions.value[0]?.label ?? ''
 })
 
@@ -138,6 +164,10 @@ const inputPlaceholder = computed(() => {
 
   if (props.searchable && open.value) {
     return selectedOptions.value[0]?.label || 'Search…'
+  }
+
+  if (showingDefault.value) {
+    return defaultOption.value?.label ?? props.placeholder
   }
 
   return props.placeholder

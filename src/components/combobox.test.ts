@@ -211,3 +211,58 @@ describe('DpMultipleInput skin=combobox', () => {
     expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
   })
 })
+
+describe('DpSingleInput skin=combobox — the empty-value default', () => {
+  const listWithDefault = { '': 'Default', en: 'English', de: 'German' }
+
+  it('shows the default label as the gray placeholder while the empty value is set', () => {
+    const wrapper = mount(DpSingleInput, {
+      props: { name: 'lang', formName: 'f', label: 'Language', list: listWithDefault, modelValue: '', skin: 'combobox' },
+    })
+    const input = wrapper.find('.depage-combobox-search').element as HTMLInputElement
+    // the default shows as the placeholder (the browser styles it
+    // gray), not as the text of the input
+    expect(input.value).toBe('')
+    expect(input.placeholder).toBe('Default')
+  })
+
+  it('keeps the default option in the list and returns to it', async () => {
+    const wrapper = mount(DpSingleInput, {
+      props: { name: 'lang', formName: 'f', label: 'Language', list: listWithDefault, modelValue: 'de', skin: 'combobox' },
+    })
+    const input = wrapper.find('.depage-combobox-search').element as HTMLInputElement
+    expect(input.value).toBe('German')
+    await wrapper.find('.depage-combobox-control').trigger('click')
+    const def = wrapper.findAll('.depage-combobox-option').find((option) => option.text() === 'Default')
+    expect(def).toBeTruthy()
+    await def!.trigger('mousedown')
+    expect(lastEmit(wrapper, 'update:modelValue')).toBe('')
+  })
+
+  it('shows the default placeholder again after picking it', async () => {
+    const wrapper = mount(DpSingleInput, {
+      props: { name: 'lang', formName: 'f', label: 'Language', list: listWithDefault, modelValue: '', skin: 'combobox' },
+    })
+    await wrapper.find('.depage-combobox-control').trigger('click')
+    const en = wrapper.findAll('.depage-combobox-option').find((option) => option.text() === 'English')
+    await en!.trigger('mousedown')
+    await wrapper.setProps({ modelValue: 'en' })
+    expect((wrapper.find('.depage-combobox-search').element as HTMLInputElement).value).toBe('English')
+    await wrapper.find('.depage-combobox-control').trigger('click')
+    const def = wrapper.findAll('.depage-combobox-option').find((option) => option.text() === 'Default')
+    await def!.trigger('mousedown')
+    await wrapper.setProps({ modelValue: '' })
+    const input = wrapper.find('.depage-combobox-search').element as HTMLInputElement
+    expect(input.value).toBe('')
+    expect(input.placeholder).toBe('Default')
+  })
+
+  it('shows no placeholder when the list carries no default', () => {
+    const wrapper = mount(DpSingleInput, {
+      props: { name: 'lang', formName: 'f', label: 'Language', list, modelValue: '', skin: 'combobox' },
+    })
+    const input = wrapper.find('.depage-combobox-search').element as HTMLInputElement
+    expect(input.value).toBe('')
+    expect(input.placeholder).toBe('')
+  })
+})
