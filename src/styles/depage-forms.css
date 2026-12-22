@@ -140,6 +140,24 @@
   position: relative;
   line-height: 1.8em;
 }
+/* the richtext field wrapper is a div, not a p — tiptap renders block
+   content inside it, which a p cannot hold — so the p-based rules
+   above don't match it; it gets the same treatment (the margins are
+   the p default, which a div doesn't get on its own) */
+.depage-form > .input-richtext,
+.depage-form.labels-on-left > .input-richtext,
+.depage-form .labels-on-left > .input-richtext {
+  clear: left;
+}
+.depage-form.labels-on-right > .input-richtext,
+.depage-form .labels-on-right > .input-richtext {
+  clear: right;
+}
+.depage-form .input-richtext {
+  position: relative;
+  line-height: 1.8em;
+  margin: 1em 0;
+}
 .depage-form input,
 .depage-form button,
 .depage-form select,

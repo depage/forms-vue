@@ -44,7 +44,12 @@
   double-clicking a link edits exactly it.
 -->
 <template>
-    <p
+    <!-- the wrapper is a div, not a p: tiptap renders block content
+         inside it, which a p cannot hold (the HTML spec allows only
+         phrasing content — Vue warns, and the legacy php markup had
+         the same flaw). The css gives the div the treatment the
+         p-based rules give the other fields -->
+    <div
         class="input-richtext"
         :id="name || undefined"
         :lang="lang || undefined"
@@ -71,7 +76,7 @@
                 @dblclick="onDblClick"
             />
         </div>
-    </p>
+    </div>
 
     <Teleport to="body">
         <ul
