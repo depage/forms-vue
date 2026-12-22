@@ -16,8 +16,6 @@ import DpCountryInput from './components/DpCountryInput.vue'
 import DpStateInput from './components/DpStateInput.vue'
 import DpAddress from './components/DpAddress.vue'
 import DpStepNav from './components/DpStepNav.vue'
-import DpServerForm from './server/DpServerForm.vue'
-import DpServerElement from './server/DpServerElement.vue'
 import {
   DpEmailInput,
   DpUrlInput,
@@ -43,28 +41,6 @@ export type {
 } from './composables/useDpFormContext'
 export { useDpIcons, provideDpIcons, DpIconsKey } from './composables/useDpIcons'
 export type { DpIconRegistry } from './composables/useDpIcons'
-
-// server-side forms (HtmlForm::toJson() documents)
-export {
-  isServerSchema,
-  collectServerErrors,
-  findInput,
-  withCsrfToken,
-  withModelValue,
-} from './server/schema'
-export type {
-  ServerFormSchema,
-  ServerFormOptions,
-  ServerElement,
-  ServerInputElement,
-  ServerContainerElement,
-  ServerHtmlElement,
-  ServerStepNavElement,
-  ServerStep,
-  ServerCsrf,
-  ServerFormState,
-} from './server/schema'
-export { toProps as serverElementProps, toVueProp, UNSUPPORTED_ELEMENTS } from './server/props'
 export { useDpInput } from './composables/useDpInput'
 export { useDpField } from './composables/useDpField'
 
@@ -105,8 +81,6 @@ export {
   DpStateInput,
   DpAddress,
   DpStepNav,
-  DpServerForm,
-  DpServerElement,
   DpEmailInput,
   DpUrlInput,
   DpTelInput,
@@ -136,7 +110,6 @@ const components = [
   DpStateInput,
   DpAddress,
   DpStepNav,
-  DpServerForm,
   DpEmailInput,
   DpUrlInput,
   DpTelInput,

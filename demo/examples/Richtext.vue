@@ -58,8 +58,8 @@ const formatted = computed(() => {
       // the html serialization of the node — the XMLSerializer would
       // add the xhtml namespace declaration to the first element
       lines.push((node as Element).outerHTML)
-    } else if (node.nodeType === 3 && node.data.trim() !== '') {
-      lines.push(node.data.trim())
+    } else if (node.nodeType === 3 && (node as Text).data.trim() !== '') {
+      lines.push((node as Text).data.trim())
     }
   })
 

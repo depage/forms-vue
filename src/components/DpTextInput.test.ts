@@ -14,6 +14,10 @@ describe('DpTextInput', () => {
       "<p class="input-text"><label><span class="depage-label">Label</span><input name="test" type="text" value="">
           <!--v-if-->
         </label>
+        <!-- appended content inside the wrapper paragraph — the doc
+               properties file fields put their "choose" button here (the
+               legacy inserted it after the label), position: absolute
+               relative to the wrapper -->
         <!--v-if-->
         <!--v-if-->
       </p>"

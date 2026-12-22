@@ -1,5 +1,5 @@
 import { computed, ref, watch, type Ref, type ComputedRef } from 'vue'
-import { validatorFactory } from '../validators/validator'
+import { validatorFactory, type ValidatorSpec } from '../validators/validator'
 import { Validator } from '../validators/base'
 import { Email } from '../validators/email'
 import { Tel } from '../validators/tel'
@@ -73,7 +73,7 @@ export function useDpInput(
     autocapitalize?: boolean | null
     autocorrect?: boolean | null
     autocomplete?: boolean | string | null
-    validator?: string | RegExp | ((value: unknown) => boolean)
+    validator?: string | RegExp | ValidatorSpec | ((value: unknown) => boolean)
     errorMessage?: string
     defaultValue?: unknown
     skin?: string

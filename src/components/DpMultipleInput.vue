@@ -153,7 +153,7 @@ function normalizeList(
   if (Array.isArray(list)) {
     return Object.fromEntries(list.map((option, idx) => [String(idx), option]))
   }
-  return list
+  return list ?? {}
 }
 </script>
 
@@ -177,7 +177,7 @@ function normalizeList(
       <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
       <span>
         <span v-for="[key, option] in entries" :key="key">
-          <label :class="'input-multiple-option-' + String(key).replace(/ /g, '-')" :title="option">
+          <label :class="'input-multiple-option-' + String(key).replace(/ /g, '-')" :title="typeof option === 'string' ? option : undefined">
             <input
               type="checkbox"
               :name="name + '[]'"

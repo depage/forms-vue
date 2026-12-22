@@ -80,7 +80,7 @@ function listContains(list: DpSingleInputProps['list'], value: string): boolean 
   if (Array.isArray(list)) {
     return list.some((option, idx) => String(idx) === value)
   }
-  for (const [key, option] of Object.entries(list)) {
+  for (const [key, option] of Object.entries(list ?? {})) {
     if (option && typeof option === 'object') {
       if (listContains(option as DpSingleInputProps['list'], value)) return true
     } else if (String(key) === String(value)) {
@@ -166,7 +166,7 @@ function normalizeList(
   if (Array.isArray(list)) {
     return Object.fromEntries(list.map((option, idx) => [String(idx), option]))
   }
-  return list
+  return list ?? {}
 }
 </script>
 
@@ -188,7 +188,7 @@ function normalizeList(
       <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
       <span>
         <span v-for="[key, option] in entries" :key="key">
-          <label :class="'input-single-option-' + String(key).replace(/ /g, '-')" :title="option">
+          <label :class="'input-single-option-' + String(key).replace(/ /g, '-')" :title="typeof option === 'string' ? option : undefined">
             <input
               type="radio"
               :name="name"

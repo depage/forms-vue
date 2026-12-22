@@ -95,6 +95,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import type { Editor } from '@tiptap/core'
+import type { Level } from '@tiptap/extension-heading'
 import type { EditorView } from '@tiptap/pm/view'
 import {
     applyDbidIds,
@@ -273,7 +274,9 @@ function runButton(button: ToolbarButton): void {
     chain.toggleOrderedList()
   } else {
     // h1 … h6 — the legacy toggles the block back to a paragraph
-    const level = Number(tag.slice(1))
+    // (the tag comes from the h1 … h6 command tags, so the level is
+    // within tiptap's Level union)
+    const level = Number(tag.slice(1)) as Level
     if (ed.isActive('heading', { level: level })) {
       chain.setParagraph()
     } else {
