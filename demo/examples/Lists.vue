@@ -7,9 +7,13 @@ const values = ref<string | null>(null)
 
 const multipleCheckbox = ref<string[]>([])
 const multipleSelect = ref<string[]>([])
+const multipleCombobox = ref<string[]>(['option one'])
+const multipleComboboxMax = ref<string[]>([])
 const singleRadio = ref('')
 const singleSelect = ref('')
+const singleCombobox = ref('')
 const optgroupSingle = ref('')
+const optgroupCombobox = ref('')
 const datalistText = ref('')
 
 const optgroupList = {
@@ -53,6 +57,21 @@ function submit() {
         skin="select"
         :list="['Label one', 'Label two', 'Label three']"
       />
+      <DpMultipleInput
+        v-model="multipleCombobox"
+        name="multipleCombobox"
+        label="Multiple-combobox"
+        skin="combobox"
+        :list="['Label one', 'Label two', 'Label three']"
+      />
+      <DpMultipleInput
+        v-model="multipleComboboxMax"
+        name="multipleComboboxMax"
+        label="Multiple-combobox (max 2)"
+        skin="combobox"
+        :max-items="2"
+        :list="['Label one', 'Label two', 'Label three', 'Label four']"
+      />
       <DpSingleInput
         v-model="singleRadio"
         name="singleCheckbox"
@@ -68,10 +87,24 @@ function submit() {
         :list="['Label one', 'Label two', 'Label three']"
       />
       <DpSingleInput
+        v-model="singleCombobox"
+        name="singleCombobox"
+        label="Single-combobox"
+        skin="combobox"
+        :list="['Label one', 'Label two', 'Label three']"
+      />
+      <DpSingleInput
         v-model="optgroupSingle"
         name="optgroupSingle"
         label="Optgroup-single"
         skin="select"
+        :list="optgroupList"
+      />
+      <DpSingleInput
+        v-model="optgroupCombobox"
+        name="optgroupCombobox"
+        label="Optgroup-combobox"
+        skin="combobox"
         :list="optgroupList"
       />
       <DpTextInput

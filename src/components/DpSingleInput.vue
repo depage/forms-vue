@@ -3,13 +3,21 @@ import { computed, ref, watch, type Component } from 'vue'
 import { useDpForm } from '../composables/useDpFormContext'
 import { useDpIcons } from '../composables/useDpIcons'
 import { htmlEscape } from '../helpers/util'
+import { flattenListOptions, type ListOption } from '../helpers/listOptions'
+import DpCombobox from './DpCombobox.vue'
 
 export interface DpSingleInputProps {
   name: string
   modelValue?: string | null
   formName?: string
   list?: Record<string, string | Record<string, string>> | string[]
-  skin?: 'radio' | 'select'
+  /**
+   * The rendering of the choice: radio buttons (the default), a
+   * native select or a combobox (searchable dropdown, chips in the
+   * multiple skin of DpMultipleInput). The value and the validation
+   * are the same for all three.
+   */
+  skin?: 'radio' | 'select' | 'combobox'
   label?: string
   labelHtml?: string
   title?: string
@@ -108,6 +116,17 @@ function onPick(value: string) {
   emit('update:modelValue', value)
 }
 
+// the combobox skin — the flat option list of the field's `list`
+// (optgroup shape becomes the group field), the pick goes through the
+// same onPick as the radio and the select
+const comboboxOptions = computed<ListOption[]>(() => flattenListOptions(props.list))
+
+function onComboboxPick(value: string | string[]) {
+  // the single mode of the combobox emits one string — the array
+  // branch is unreachable, the cast keeps the shared emit type honest
+  onPick(typeof value === 'string' ? value : '')
+}
+
 const errorVisible = computed(
   () => touched.value && !validate() && Boolean(props.errorMessage),
 )
@@ -182,6 +201,17 @@ function normalizeList(
           @change="onPick(($event.target as HTMLSelectElement).value)"
           v-html="selectHtml"
         ></select>
+      </label>
+    </template>
+    <template v-else-if="skin === 'combobox'">
+      <label>
+        <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
+        <DpCombobox
+          :model-value="effectiveValue"
+          :options="comboboxOptions"
+          :disabled="disabled"
+          @update:model-value="onComboboxPick"
+        />
       </label>
     </template>
     <template v-else>

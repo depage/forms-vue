@@ -733,6 +733,14 @@
 .depage-form .input-richtext .textarea .textarea-content:focus {
   outline: none;
 }
+/* the editor view itself — the wrapping and the focus outline the
+   php htmlform stylesheet set on the prosemirror view */
+.depage-form .input-richtext .textarea .ProseMirror {
+  outline: none;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
 .depage-form .input-richtext .textarea h1,
 .depage-form .input-richtext .textarea h2,
 .depage-form .input-richtext .textarea h3,
@@ -843,3 +851,172 @@
 .depageEditorToolbar .format-s {
   text-decoration: line-through;
 }
+
+/* {{{ combobox skin
+   DpSingleInput/DpMultipleInput with skin="combobox" render the
+   DpCombobox control in place of the select: a text input with a
+   dropdown list, chips for the picked options in the multiple mode.
+   The markup is spans and one input — the field wrapper is a p (phrasing
+   content only) and the control sits inside a label (also phrasing
+   only); the a11y roles carry the semantics. The look mirrors the
+   tom-select dropdown the php library shipped (same default colors). */
+
+/* the wrapper takes the place of the select in the field layout:
+   inline-block next to the floated label, the width the layouts give
+   the inputs */
+.depage-form .depage-combobox {
+  position: relative;
+  display: inline-block;
+  width: 66.6667%;
+  font-size: 1em;
+  vertical-align: top;
+}
+.depage-form.labels-on-top .depage-combobox,
+.depage-form .labels-on-top .depage-combobox {
+  width: 100%;
+}
+@media screen and (max-width: 600px) {
+  .depage-form .depage-combobox,
+  .depage-form.labels-on-left .depage-combobox,
+  .depage-form.labels-on-right .depage-combobox,
+  .depage-form.labels-on-top .depage-combobox,
+  .depage-form .labels-on-left .depage-combobox,
+  .depage-form .labels-on-right .depage-combobox,
+  .depage-form .labels-on-top .depage-combobox {
+    width: 100%;
+  }
+}
+
+/* the open dropdown paints above the fields below it */
+.depage-form .depage-combobox.open {
+  z-index: 30;
+}
+
+/* the control box — the same box the inputs get (border, background),
+   the right padding leaves room for the arrow */
+.depage-form .depage-combobox-control {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border: 1px solid #999999;
+  border-radius: 0;
+  background-color: #ffffff;
+  padding: 0.2em 1.6em 0.2em 0.2em;
+  cursor: text;
+}
+.depage-form .depage-combobox-control:focus-within {
+  border-color: #000000;
+}
+.depage-form .depage-combobox.disabled .depage-combobox-control {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* the chips of the picked options (multiple mode) — the tom-select
+   item look; the contents display lets the chips wrap with the input */
+.depage-form .depage-combobox-chips {
+  display: contents;
+}
+.depage-form .depage-combobox-chip {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 3px 3px 0;
+  padding: 2px 6px;
+  background: rgb(90%, 90%, 90%);
+  color: #000000;
+}
+.depage-form .depage-combobox-remove {
+  margin-left: 0.3em;
+  padding: 0 0.15em;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.depage-form .depage-combobox-remove:hover {
+  color: #ff0000;
+}
+.depage-form .depage-combobox.disabled .depage-combobox-remove {
+  cursor: default;
+}
+.depage-form .depage-combobox.disabled .depage-combobox-remove:hover {
+  color: inherit;
+}
+
+/* the search input — borderless inside the control; the nested
+   selector (0,3,0) beats the width lists of the label layouts */
+.depage-form .depage-combobox .depage-combobox-search {
+  flex: 1 1 6rem;
+  min-width: 4rem;
+  width: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.depage-form .depage-combobox .depage-combobox-search:focus {
+  outline: none;
+}
+.depage-form .depage-combobox:not(.multiple) .depage-combobox-search {
+  flex: 1 1 100%;
+}
+
+.depage-form .depage-combobox-arrow {
+  position: absolute;
+  top: 50%;
+  right: 0.5em;
+  transform: translateY(-50%);
+  color: #555555;
+  pointer-events: none;
+}
+
+/* the dropdown — positioned under the control, the tom-select
+   dropdown look (border, the #bbddff active option) */
+.depage-form .depage-combobox-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: block;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #999999;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.depage-form .depage-combobox-option {
+  display: block;
+  padding: 5px 8px;
+  color: #000000;
+  cursor: pointer;
+}
+.depage-form .depage-combobox-option.active {
+  color: #000000;
+  background: #bbddff;
+}
+.depage-form .depage-combobox-option.disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.depage-form .depage-combobox-option.disabled.active {
+  background: transparent;
+}
+.depage-form .depage-combobox-group {
+  display: block;
+  padding: 5px 8px 2px;
+  color: #303030;
+  background: #ffffff;
+  cursor: default;
+}
+.depage-form .depage-combobox-empty {
+  display: block;
+  padding: 5px 8px;
+  color: #555555;
+  font-style: italic;
+}
+/* }}} */

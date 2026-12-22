@@ -2,13 +2,21 @@
 import { computed, ref, watch } from 'vue'
 import { useDpForm } from '../composables/useDpFormContext'
 import { htmlEscape } from '../helpers/util'
+import { flattenListOptions, type ListOption } from '../helpers/listOptions'
+import DpCombobox from './DpCombobox.vue'
 
 export interface DpMultipleInputProps {
   name: string
   modelValue?: string[] | null
   formName?: string
   list?: Record<string, string | Record<string, string>> | string[]
-  skin?: 'checkbox' | 'select'
+  /**
+   * The rendering of the choice: checkboxes (the default), a native
+   * multiple select or a combobox (searchable dropdown, chips for the
+   * picked options). The value and the validation are the same for all
+   * three.
+   */
+  skin?: 'checkbox' | 'select' | 'combobox'
   maxItems?: number | null
   label?: string
   labelHtml?: string
@@ -82,6 +90,19 @@ function isChecked(key: string) {
 function onMultiSelect(el: HTMLSelectElement) {
   touched.value = true
   const list = Array.from(el.selectedOptions).map((o) => o.value)
+  internalValue.value = list
+  emit('update:modelValue', list)
+}
+
+// the combobox skin — the flat option list of the field's `list`
+// (optgroup shape becomes the group field); the combobox carries the
+// chips and enforces maxItems itself (it stops accepting options at
+// the max), the pick writes the whole list like the select does
+const comboboxOptions = computed<ListOption[]>(() => flattenListOptions(props.list))
+
+function onComboboxPick(value: string | string[]) {
+  touched.value = true
+  const list = Array.isArray(value) ? value : value === '' ? [] : [value]
   internalValue.value = list
   emit('update:modelValue', list)
 }
@@ -171,6 +192,19 @@ function normalizeList(
           @change="onMultiSelect(($event.target as HTMLSelectElement))"
           v-html="selectHtml"
         ></select>
+      </label>
+    </template>
+    <template v-else-if="skin === 'combobox'">
+      <label>
+        <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
+        <DpCombobox
+          :model-value="selectedValues"
+          :options="comboboxOptions"
+          :multiple="true"
+          :max="maxItems"
+          :disabled="disabled"
+          @update:model-value="onComboboxPick"
+        />
       </label>
     </template>
     <template v-else>
