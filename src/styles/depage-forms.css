@@ -887,11 +887,6 @@
   }
 }
 
-/* the open dropdown paints above the fields below it */
-.depage-form .depage-combobox.open {
-  z-index: 30;
-}
-
 /* the control box — the same box the inputs get (border, background),
    the right padding leaves room for the arrow */
 .depage-form .depage-combobox-control {
@@ -974,46 +969,45 @@
   pointer-events: none;
 }
 
-/* the dropdown — positioned under the control, the tom-select
-   dropdown look (border, the #bbddff active option) */
-.depage-form .depage-combobox-options {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 30;
+/* the dropdown — teleported to the body and positioned fixed next to
+   the control (placeDropdown), so no scrollable frame clips it; it is
+   no longer a child of the form, so these rules are not scoped under
+   .depage-form. The z-index follows the legacy tom-select dropdown
+   (100000) — above the dialogs and panes. position/left/width/top and
+   maxHeight come from the inline style */
+.depage-combobox-options {
   display: block;
-  max-height: 200px;
+  z-index: 100000;
   overflow-y: auto;
   border: 1px solid #999999;
   background-color: #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
-.depage-form .depage-combobox-option {
+.depage-combobox-option {
   display: block;
   padding: 5px 8px;
   color: #000000;
   cursor: pointer;
 }
-.depage-form .depage-combobox-option.active {
+.depage-combobox-option.active {
   color: #000000;
   background: #bbddff;
 }
-.depage-form .depage-combobox-option.disabled {
+.depage-combobox-option.disabled {
   opacity: 0.5;
   cursor: default;
 }
-.depage-form .depage-combobox-option.disabled.active {
+.depage-combobox-option.disabled.active {
   background: transparent;
 }
-.depage-form .depage-combobox-group {
+.depage-combobox-group {
   display: block;
   padding: 5px 8px 2px;
   color: #303030;
   background: #ffffff;
   cursor: default;
 }
-.depage-form .depage-combobox-empty {
+.depage-combobox-empty {
   display: block;
   padding: 5px 8px;
   color: #555555;

@@ -16,6 +16,7 @@ import DpCountryInput from './components/DpCountryInput.vue'
 import DpStateInput from './components/DpStateInput.vue'
 import DpAddress from './components/DpAddress.vue'
 import DpStepNav from './components/DpStepNav.vue'
+import DpCombobox from './components/DpCombobox.vue'
 import {
   DpEmailInput,
   DpUrlInput,
@@ -62,6 +63,8 @@ export { states, getStates } from './lists/states'
 
 // helpers
 export { htmlEscape, normalizeString, parseNumber, formatNumber } from './helpers/util'
+export { flattenListOptions } from './helpers/listOptions'
+export type { ListOption } from './helpers/listOptions'
 
 import './styles/depage-forms.css'
 
@@ -81,6 +84,7 @@ export {
   DpStateInput,
   DpAddress,
   DpStepNav,
+  DpCombobox,
   DpEmailInput,
   DpUrlInput,
   DpTelInput,
@@ -110,6 +114,7 @@ const components = [
   DpStateInput,
   DpAddress,
   DpStepNav,
+  DpCombobox,
   DpEmailInput,
   DpUrlInput,
   DpTelInput,

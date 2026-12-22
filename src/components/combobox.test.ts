@@ -1,7 +1,23 @@
-import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, afterEach } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import DpSingleInput from './DpSingleInput.vue'
 import DpMultipleInput from './DpMultipleInput.vue'
+
+// the dropdown teleports to the body — the list queries run on the
+// document, the control/input/chips stay inside the wrapper
+enableAutoUnmount(afterEach)
+
+const listOptions = (): HTMLElement[] =>
+  Array.from(document.querySelectorAll<HTMLElement>('.depage-combobox-option'))
+const listGroups = (): HTMLElement[] =>
+  Array.from(document.querySelectorAll<HTMLElement>('.depage-combobox-group'))
+const listOpen = (): boolean => document.querySelector('.depage-combobox-options') !== null
+
+async function fire(el: HTMLElement, type: string): Promise<void> {
+  el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true }))
+  await nextTick()
+}
 
 const list = { en: 'English', de: 'German' }
 const optgroupList = {
@@ -25,7 +41,7 @@ describe('DpSingleInput skin=combobox', () => {
     })
     expect(wrapper.find('.depage-combobox').exists()).toBe(true)
     expect(wrapper.find('.depage-combobox-search').exists()).toBe(true)
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
+    expect(listOpen()).toBe(false)
   })
 
   it('opens the list on a control click', async () => {
@@ -33,10 +49,11 @@ describe('DpSingleInput skin=combobox', () => {
       props: { name: 'lang', formName: 'f', label: 'Language', list, skin: 'combobox' },
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
-    const options = wrapper.findAll('.depage-combobox-option')
+    expect(listOpen()).toBe(true)
+    const options = listOptions()
     expect(options.length).toBe(2)
-    expect(options[0].text()).toBe('English')
-    expect(options[1].text()).toBe('German')
+    expect(options[0].textContent).toBe('English')
+    expect(options[1].textContent).toBe('German')
   })
 
   it('emits the picked value and closes on mousedown', async () => {
@@ -44,10 +61,9 @@ describe('DpSingleInput skin=combobox', () => {
       props: { name: 'lang', formName: 'f', label: 'Language', list, skin: 'combobox' },
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
-    const de = wrapper.findAll('.depage-combobox-option')[1]
-    await de.trigger('mousedown')
+    await fire(listOptions()[1], 'mousedown')
     expect(lastEmit(wrapper, 'update:modelValue')).toBe('de')
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
+    expect(listOpen()).toBe(false)
   })
 
   it('shows the selected label in the input', () => {
@@ -72,9 +88,9 @@ describe('DpSingleInput skin=combobox', () => {
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
     await wrapper.find('.depage-combobox-search').setValue('ger')
-    const options = wrapper.findAll('.depage-combobox-option')
+    const options = listOptions()
     expect(options.length).toBe(1)
-    expect(options[0].text()).toBe('German')
+    expect(options[0].textContent).toBe('German')
   })
 
   it('picks with the keyboard: ArrowDown highlights the first, Enter selects', async () => {
@@ -83,10 +99,10 @@ describe('DpSingleInput skin=combobox', () => {
     })
     const input = wrapper.find('.depage-combobox-search')
     await input.trigger('keydown', { key: 'ArrowDown' })
-    expect(wrapper.findAll('.depage-combobox-option')[0].classes()).toContain('active')
+    expect(listOptions()[0].classList.contains('active')).toBe(true)
     await input.trigger('keydown', { key: 'Enter' })
     expect(lastEmit(wrapper, 'update:modelValue')).toBe('en')
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
+    expect(listOpen()).toBe(false)
   })
 
   it('ArrowDown again walks to the next option', async () => {
@@ -96,7 +112,7 @@ describe('DpSingleInput skin=combobox', () => {
     const input = wrapper.find('.depage-combobox-search')
     await input.trigger('keydown', { key: 'ArrowDown' })
     await input.trigger('keydown', { key: 'ArrowDown' })
-    expect(wrapper.findAll('.depage-combobox-option')[1].classes()).toContain('active')
+    expect(listOptions()[1].classList.contains('active')).toBe(true)
   })
 
   it('Escape closes the list', async () => {
@@ -105,7 +121,7 @@ describe('DpSingleInput skin=combobox', () => {
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
     await wrapper.find('.depage-combobox-search').trigger('keydown', { key: 'Escape' })
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
+    expect(listOpen()).toBe(false)
   })
 
   it('renders the optgroup headers', async () => {
@@ -113,11 +129,11 @@ describe('DpSingleInput skin=combobox', () => {
       props: { name: 'lang', formName: 'f', label: 'Language', list: optgroupList, skin: 'combobox' },
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
-    const groups = wrapper.findAll('.depage-combobox-group')
+    const groups = listGroups()
     expect(groups.length).toBe(2)
-    expect(groups[0].text()).toBe('group one')
-    expect(groups[1].text()).toBe('group two')
-    expect(wrapper.findAll('.depage-combobox-option').length).toBe(3)
+    expect(groups[0].textContent).toBe('group one')
+    expect(groups[1].textContent).toBe('group two')
+    expect(listOptions().length).toBe(3)
   })
 
   it('does not open when disabled', async () => {
@@ -125,7 +141,7 @@ describe('DpSingleInput skin=combobox', () => {
       props: { name: 'lang', formName: 'f', label: 'Language', list, disabled: true, skin: 'combobox' },
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
+    expect(listOpen()).toBe(false)
   })
 
   it('closes on a document click outside the control', async () => {
@@ -133,10 +149,10 @@ describe('DpSingleInput skin=combobox', () => {
       props: { name: 'lang', formName: 'f', label: 'Language', list, skin: 'combobox' },
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(true)
+    expect(listOpen()).toBe(true)
     document.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    await wrapper.vm.$nextTick()
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
+    await nextTick()
+    expect(listOpen()).toBe(false)
   })
 })
 
@@ -158,8 +174,8 @@ describe('DpMultipleInput skin=combobox', () => {
     // the chip survives the control click — the remove control is a
     // span, so the label activation never lands on it
     expect(wrapper.findAll('.depage-combobox-chip').length).toBe(1)
-    expect(wrapper.findAll('.depage-combobox-option').length).toBe(1)
-    expect(wrapper.findAll('.depage-combobox-option')[0].text()).toBe('German')
+    expect(listOptions().length).toBe(1)
+    expect(listOptions()[0].textContent).toBe('German')
   })
 
   it('excludes the picked options from the dropdown and adds the rest', async () => {
@@ -167,10 +183,10 @@ describe('DpMultipleInput skin=combobox', () => {
       props: { name: 'langs', formName: 'f', label: 'Languages', list, modelValue: ['en'], skin: 'combobox' },
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
-    const options = wrapper.findAll('.depage-combobox-option')
+    const options = listOptions()
     expect(options.length).toBe(1)
-    expect(options[0].text()).toBe('German')
-    await options[0].trigger('mousedown')
+    expect(options[0].textContent).toBe('German')
+    await fire(options[0], 'mousedown')
     expect(lastEmit(wrapper, 'update:modelValue')).toEqual(['en', 'de'])
   })
 
@@ -208,7 +224,7 @@ describe('DpMultipleInput skin=combobox', () => {
     const input = wrapper.find('.depage-combobox-search').element as HTMLInputElement
     expect(input.disabled).toBe(true)
     await wrapper.find('.depage-combobox-control').trigger('click')
-    expect(wrapper.find('.depage-combobox-options').exists()).toBe(false)
+    expect(listOpen()).toBe(false)
   })
 })
 
@@ -233,9 +249,9 @@ describe('DpSingleInput skin=combobox — the empty-value default', () => {
     const input = wrapper.find('.depage-combobox-search').element as HTMLInputElement
     expect(input.value).toBe('German')
     await wrapper.find('.depage-combobox-control').trigger('click')
-    const def = wrapper.findAll('.depage-combobox-option').find((option) => option.text() === 'Default')
+    const def = listOptions().find((option) => option.textContent === 'Default')
     expect(def).toBeTruthy()
-    await def!.trigger('mousedown')
+    await fire(def!, 'mousedown')
     expect(lastEmit(wrapper, 'update:modelValue')).toBe('')
   })
 
@@ -244,13 +260,13 @@ describe('DpSingleInput skin=combobox — the empty-value default', () => {
       props: { name: 'lang', formName: 'f', label: 'Language', list: listWithDefault, modelValue: '', skin: 'combobox' },
     })
     await wrapper.find('.depage-combobox-control').trigger('click')
-    const en = wrapper.findAll('.depage-combobox-option').find((option) => option.text() === 'English')
-    await en!.trigger('mousedown')
+    const en = listOptions().find((option) => option.textContent === 'English')
+    await fire(en!, 'mousedown')
     await wrapper.setProps({ modelValue: 'en' })
     expect((wrapper.find('.depage-combobox-search').element as HTMLInputElement).value).toBe('English')
     await wrapper.find('.depage-combobox-control').trigger('click')
-    const def = wrapper.findAll('.depage-combobox-option').find((option) => option.text() === 'Default')
-    await def!.trigger('mousedown')
+    const def = listOptions().find((option) => option.textContent === 'Default')
+    await fire(def!, 'mousedown')
     await wrapper.setProps({ modelValue: '' })
     const input = wrapper.find('.depage-combobox-search').element as HTMLInputElement
     expect(input.value).toBe('')

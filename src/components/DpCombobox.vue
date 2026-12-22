@@ -31,6 +31,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type { ListOption } from '../helpers/listOptions'
+import { placeDropdown, type DropdownStyle } from '../helpers/dropdownPosition'
 
 const props = withDefaults(
   defineProps<{
@@ -59,10 +60,25 @@ const emit = defineEmits<{
 }>()
 
 const root = ref<HTMLElement>()
+const controlEl = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
+const listEl = ref<HTMLElement>()
 const open = ref(false)
 const query = ref('')
 const activeIndex = ref(-1)
+
+// the placement of the teleported list (placeDropdown) plus the font
+// copied from the control — the list lives at the body, it does not
+// inherit the control's font context through the dom anymore. Set
+// before the list renders, so it never flashes unpositioned
+type ListStyle = DropdownStyle & Partial<Record<'fontSize' | 'fontFamily' | 'lineHeight', string>>
+
+const listStyle = ref<ListStyle>({
+  position: 'fixed',
+  left: '0px',
+  width: '0px',
+  maxHeight: '0px',
+})
 
 const uid = useId()
 const listId = `dp-combobox-${uid}-list`
@@ -188,11 +204,51 @@ function firstEnabledIndex(): number {
   return filteredOptions.value.findIndex((option) => !option.disabled)
 }
 
+/**
+ * The placement of the list — fixed next to the control (the list
+ * teleports to the body, so no scrollable frame clips it). Computed
+ * before the list renders and re-computed on scroll/resize, so the
+ * open list stays glued to the control while the page or a pane
+ * scrolls.
+ */
+function updatePosition(): void {
+  const control = controlEl.value
+
+  if (!control) {
+    return
+  }
+
+  const rect = control.getBoundingClientRect()
+  // the list teleports to the body — it does not inherit the font
+  // context of the control's parent through the dom anymore; copying
+  // the control's computed font keeps the menu rendering like the
+  // fields around it
+  const font = window.getComputedStyle(control)
+
+  listStyle.value = {
+    ...placeDropdown(
+      { top: rect.top, bottom: rect.bottom, left: rect.left, width: rect.width },
+      { width: window.innerWidth, height: window.innerHeight },
+    ),
+    fontSize: font.fontSize,
+    fontFamily: font.fontFamily,
+    lineHeight: font.lineHeight,
+  }
+}
+
+function reposition(): void {
+  if (open.value) {
+    updatePosition()
+  }
+}
+
 function openList() {
   if (props.disabled || atMax.value) {
     return
   }
 
+  // before the list renders — the first paint is already placed
+  updatePosition()
   open.value = true
 
   if (props.searchable) {
@@ -228,7 +284,12 @@ function onInput(event: Event) {
   }
 
   query.value = (event.target as HTMLInputElement).value
-  open.value = true
+
+  if (!open.value) {
+    updatePosition()
+    open.value = true
+  }
+
   activeIndex.value = firstEnabledIndex()
 }
 
@@ -353,19 +414,39 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 // the click-outside close of the SdCombobox's `onClickOutside` — the
-// library stays dependency-free (vueuse is not a dep here)
+// library stays dependency-free (vueuse is not a dep here). The list
+// teleports to the body — a click in it is no outside click.
 function onDocumentClick(event: MouseEvent) {
-  if (root.value && !root.value.contains(event.target as Node)) {
-    closeList()
+  if (!root.value) {
+    return
   }
+
+  const target = event.target as Node
+
+  if (root.value.contains(target)) {
+    return
+  }
+
+  if (listEl.value && listEl.value.contains(target)) {
+    return
+  }
+
+  closeList()
 }
 
 onMounted(() => {
   document.addEventListener('click', onDocumentClick)
+  // scroll events do not bubble — the capture phase catches the
+  // scrolls of every frame (the doc properties pane, a dialog body),
+  // so the open list stays glued to the control
+  document.addEventListener('scroll', reposition, true)
+  window.addEventListener('resize', reposition)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('scroll', reposition, true)
+  window.removeEventListener('resize', reposition)
 })
 
 watch(
@@ -397,6 +478,7 @@ watch(atMax, (max) => {
     :class="{ open, disabled, multiple }"
   >
     <span
+      ref="controlEl"
       class="depage-combobox-control"
       @click="onControlClick"
     >
@@ -453,11 +535,18 @@ watch(atMax, (max) => {
         aria-hidden="true"
       >▾</span>
     </span>
+  </span>
 
+  <!-- the list teleports to the body and positions itself fixed next
+       to the control (placeDropdown) — no scrollable frame clips it,
+       and it stays glued while the page or a pane scrolls -->
+  <Teleport to="body">
     <span
       v-if="open"
+      ref="listEl"
       :id="listId"
       class="depage-combobox-options"
+      :style="listStyle"
       role="listbox"
     >
       <template
@@ -487,5 +576,5 @@ watch(atMax, (max) => {
         role="presentation"
       >No matching options.</span>
     </span>
-  </span>
+  </Teleport>
 </template>
