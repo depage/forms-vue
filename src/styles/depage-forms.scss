@@ -154,13 +154,10 @@ $select-border-radius: $depageFormBorderRadius;
   // }}}
   // {{{ layouts — mobile: the labels stack, the fields run full width
   @media screen and (max-width: $depageFormMobileWidth) {
-    .depage-label,
-    &.labels-on-left .depage-label,
-    &.labels-on-right .depage-label,
-    &.labels-on-top .depage-label,
-    .labels-on-left .depage-label,
-    .labels-on-right .depage-label,
-    .labels-on-top .depage-label {
+    // the labels stack and the fields run full width — the default
+    // layout first, then every labels-on-* variant (the class sits on
+    // the form itself or on a nested container)
+    .depage-label {
       float: none;
       width: 100%;
       padding-left: 0;
@@ -172,64 +169,40 @@ $select-border-radius: $depageFormBorderRadius;
     textarea,
     .textarea,
     .ts-control,
-    &.labels-on-left input,
-    &.labels-on-left button,
-    &.labels-on-left select,
-    &.labels-on-left textarea,
-    &.labels-on-left .textarea,
-    &.labels-on-left .ts-control,
-    &.labels-on-right input,
-    &.labels-on-right button,
-    &.labels-on-right select,
-    &.labels-on-right textarea,
-    &.labels-on-right .textarea,
-    &.labels-on-right .ts-control,
-    &.labels-on-top input,
-    &.labels-on-top button,
-    &.labels-on-top select,
-    &.labels-on-top textarea,
-    &.labels-on-top .textarea,
-    &.labels-on-top .ts-control,
-    .labels-on-left input,
-    .labels-on-left button,
-    .labels-on-left select,
-    .labels-on-left textarea,
-    .labels-on-left .textarea,
-    .labels-on-left .ts-control,
-    .labels-on-right input,
-    .labels-on-right button,
-    .labels-on-right select,
-    .labels-on-right textarea,
-    .labels-on-right .textarea,
-    .labels-on-right .ts-control,
-    .labels-on-top input,
-    .labels-on-top button,
-    .labels-on-top select,
-    .labels-on-top textarea,
-    .labels-on-top .textarea,
-    .labels-on-top .ts-control {
+    .depage-combobox {
       width: 100%;
     }
-    // the combobox runs full width on mobile like the other fields
-    .depage-combobox,
-    &.labels-on-left .depage-combobox,
-    &.labels-on-right .depage-combobox,
-    &.labels-on-top .depage-combobox,
-    .labels-on-left .depage-combobox,
-    .labels-on-right .depage-combobox,
-    .labels-on-top .depage-combobox {
-      width: 100%;
-    }
-    .errormessage,
-    &.labels-on-left .errormessage,
-    &.labels-on-right .errormessage,
-    &.labels-on-top .errormessage,
-    .labels-on-left .errormessage,
-    .labels-on-right .errormessage,
-    .labels-on-top .errormessage {
+    .errormessage {
       right: 0;
       padding-right: 1em;
       max-width: 100%;
+    }
+    &.labels-on-left,
+    &.labels-on-right,
+    &.labels-on-top,
+    .labels-on-left,
+    .labels-on-right,
+    .labels-on-top {
+      .depage-label {
+        float: none;
+        width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+      }
+      input,
+      button,
+      select,
+      textarea,
+      .textarea,
+      .ts-control,
+      .depage-combobox {
+        width: 100%;
+      }
+      .errormessage {
+        right: 0;
+        padding-right: 1em;
+        max-width: 100%;
+      }
     }
   }
   // }}}
@@ -300,36 +273,32 @@ $select-border-radius: $depageFormBorderRadius;
     font-size: 1em;
     color: var(--depage-form-text-color);
   }
-  .input-boolean button,
-  .input-boolean input,
-  .input-single button,
-  .input-single input,
-  .input-multiple button,
-  .input-multiple input,
-  .input-country button,
-  .input-country input,
-  .input-button button,
-  .input-button input,
-  .back button,
-  .back input,
-  .cancel button,
-  .cancel input,
-  .submit button,
-  .submit input {
-    width: auto;
+  .input-boolean,
+  .input-single,
+  .input-multiple,
+  .input-country,
+  .input-button,
+  .back,
+  .cancel,
+  .submit {
+    button,
+    input {
+      width: auto;
+    }
   }
-  .input-single span label,
-  .input-multiple span label,
-  .input-country span label {
-    display: inline-block;
-    white-space: nowrap;
-  }
-  .input-single span label span,
-  .input-multiple span label span,
-  .input-country span label span {
-    padding-left: 0.5em;
-    padding-right: 1em;
-    font-size: 1em;
+  .input-single,
+  .input-multiple,
+  .input-country {
+    span label {
+      display: inline-block;
+      white-space: nowrap;
+
+      span {
+        padding-left: 0.5em;
+        padding-right: 1em;
+        font-size: 1em;
+      }
+    }
   }
   // }}}
   // {{{ input states
@@ -344,6 +313,41 @@ $select-border-radius: $depageFormBorderRadius;
     padding: var(--depage-form-control-padding);
     background-color: var(--depage-form-input-background);
     border-radius: var(--depage-form-border-radius);
+
+    &:hover {
+      border-color: var(--depage-form-border-color-focus);
+    }
+    &.disabled,
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+
+      &:hover {
+        border-color: var(--depage-form-border-color);
+      }
+    }
+    &.focus,
+    &:focus {
+      border-color: var(--depage-form-border-color-focus);
+      background-color: var(--depage-form-input-background-focus);
+    }
+    &:required,
+    &:invalid {
+      box-shadow: none;
+    }
+    // the selected text — the element itself and the content inside it
+    // (the richtext .textarea); ::-moz-selection is the firefox legacy.
+    // The nested selection pseudo without & is the descendant variant.
+    &::-moz-selection,
+    &::selection {
+      color: var(--depage-form-selection-color);
+      background: var(--depage-form-selection-background);
+    }
+    ::-moz-selection,
+    ::selection {
+      color: var(--depage-form-selection-color);
+      background: var(--depage-form-selection-background);
+    }
   }
   // the line box that sets the height of the text input, the combobox
   // search and the textarea; the select ignores it for its height, so it
@@ -355,83 +359,33 @@ $select-border-radius: $depageFormBorderRadius;
   textarea {
     line-height: var(--depage-form-control-line-height);
   }
-  input ::-moz-selection, input::-moz-selection,
-  button ::-moz-selection, button::-moz-selection,
-  select ::-moz-selection, select::-moz-selection,
-  textarea ::-moz-selection, textarea::-moz-selection,
-  .textarea ::-moz-selection, .textarea::-moz-selection {
-    color: var(--depage-form-selection-color);
-    background: var(--depage-form-selection-background);
+  .readonly {
+    input,
+    button,
+    select,
+    textarea,
+    .textarea {
+      opacity: 0.4;
+    }
   }
-  input ::selection, input::selection,
-  button ::selection, button::selection,
-  select ::selection, select::selection,
-  textarea ::selection, textarea::selection,
-  .textarea ::selection, .textarea::selection {
-    color: var(--depage-form-selection-color);
-    background: var(--depage-form-selection-background);
+  .error {
+    input,
+    button,
+    select,
+    textarea,
+    .textarea {
+      border-color: var(--depage-form-border-color-error);
+      background-color: var(--depage-form-input-background-error);
+    }
   }
-  input:required, input:invalid,
-  button:required, button:invalid,
-  select:required, select:invalid,
-  textarea:required, textarea:invalid,
-  .textarea:required, .textarea:invalid {
-    box-shadow: none;
-  }
-  input:hover,
-  button:hover,
-  select:hover,
-  textarea:hover,
-  .textarea:hover {
-    border-color: var(--depage-form-border-color-focus);
-  }
-  input.disabled, input:disabled,
-  button.disabled, button:disabled,
-  select.disabled, select:disabled,
-  textarea.disabled, textarea:disabled,
-  .textarea.disabled, .textarea:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  input.disabled:hover, input:disabled:hover,
-  button.disabled:hover, button:disabled:hover,
-  select.disabled:hover, select:disabled:hover,
-  textarea.disabled:hover, textarea:disabled:hover,
-  .textarea.disabled:hover, .textarea:disabled:hover {
-    border-color: var(--depage-form-border-color);
-  }
-  input.focus, input:focus,
-  button.focus, button:focus,
-  select.focus, select:focus,
-  textarea.focus, textarea:focus,
-  .textarea.focus, .textarea:focus {
-    border-color: var(--depage-form-border-color-focus);
-    background-color: var(--depage-form-input-background-focus);
-  }
-  .readonly input,
-  .readonly button,
-  .readonly select,
-  .readonly textarea,
-  .readonly .textarea {
-    opacity: 0.4;
-  }
-  .error input,
-  .error button,
-  .error select,
-  .error textarea,
-  .error .textarea {
-    border-color: var(--depage-form-border-color-error);
-    background-color: var(--depage-form-input-background-error);
-  }
-  .input-boolean input,
-  .input-boolean input:focus, .input-boolean.error input,
-  .input-single input,
-  .input-single input:focus,
-  .input-single.error input,
-  .input-multiple input,
-  .input-multiple input:focus,
-  .input-multiple.error input {
-    border: none;
+  .input-boolean,
+  .input-single,
+  .input-multiple {
+    input,
+    input:focus,
+    &.error input {
+      border: none;
+    }
   }
   .error .depage-label {
     color: var(--depage-form-label-error-color);
