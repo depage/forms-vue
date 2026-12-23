@@ -56,6 +56,20 @@ describe('DpSingleInput skin=combobox', () => {
     expect(options[1].textContent).toBe('German')
   })
 
+  it('flags the side the list opens on', async () => {
+    const wrapper = mount(DpSingleInput, {
+      props: { name: 'lang', formName: 'f', label: 'Language', list, skin: 'combobox' },
+    })
+    // closed — the placement classes are off, the control keeps its
+    // rounded corners
+    expect(wrapper.find('.depage-combobox').classes()).not.toContain('open-below')
+    expect(wrapper.find('.depage-combobox').classes()).not.toContain('open-above')
+    // jsdom's viewport is 1024 tall and the control sits at the top —
+    // the list opens below, the bottom corners are squared for the seam
+    await wrapper.find('.depage-combobox-control').trigger('click')
+    expect(wrapper.find('.depage-combobox').classes()).toContain('open-below')
+  })
+
   it('emits the picked value and closes on mousedown', async () => {
     const wrapper = mount(DpSingleInput, {
       props: { name: 'lang', formName: 'f', label: 'Language', list, skin: 'combobox' },

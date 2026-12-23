@@ -12,6 +12,7 @@ describe('placeDropdown', () => {
     const style = placeDropdown({ top: 100, bottom: 130, left: 50, width: 300 }, viewport)
 
     expect(style.position).toBe('fixed')
+    expect(style.placement).toBe('below')
     expect(style.top).toBe('129px') // 130 - 1 — the list's border meets the control's
     expect(style.bottom).toBeUndefined()
     expect(style.left).toBe('50px')
@@ -24,6 +25,7 @@ describe('placeDropdown', () => {
     const style = placeDropdown({ top: 700, bottom: 730, left: 50, width: 300 }, viewport)
 
     // below: 800 - 730 = 70 < the 96px minimum; above: 700 > 70
+    expect(style.placement).toBe('above')
     expect(style.bottom).toBe('99px') // 800 - 700 - 1 — the bottom edge below the control's top
     expect(style.top).toBeUndefined()
     expect(style.maxHeight).toBe('200px') // min(200, 700 + 1)

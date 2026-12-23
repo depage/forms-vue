@@ -926,6 +926,17 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
       border-color: var(--depage-form-border-color);
     }
   }
+  // square the corners on the side the menu opens on — the list sits
+  // flush against the control (GAP = -1, the borders meet), so the
+  // rounded corners would leave a visible sliver between the two
+  .depage-combobox.open-below .depage-combobox-control {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .depage-combobox.open-above .depage-combobox-control {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
   // the chips of the picked options (multiple mode) — the tom-select
   // item look; the contents display lets the chips wrap with the input
   .depage-combobox-chips {

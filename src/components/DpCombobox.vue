@@ -78,6 +78,7 @@ const listStyle = ref<ListStyle>({
   left: '0px',
   width: '0px',
   maxHeight: '0px',
+  placement: 'below',
 })
 
 const uid = useId()
@@ -475,7 +476,7 @@ watch(atMax, (max) => {
   <span
     ref="root"
     class="depage-combobox"
-    :class="{ open, disabled, multiple }"
+    :class="{ open, disabled, multiple, 'open-below': open && listStyle.placement === 'below', 'open-above': open && listStyle.placement === 'above' }"
   >
     <span
       ref="controlEl"

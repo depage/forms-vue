@@ -28,6 +28,8 @@ export interface DropdownStyle {
   /** set for the above placement — the list grows up from this edge */
   bottom?: string
   maxHeight: string
+  /** which side of the control the list opens on */
+  placement: 'below' | 'above'
 }
 
 /** the gap between the control and the list */
@@ -66,6 +68,7 @@ export function placeDropdown(
     left: left + 'px',
     width: width + 'px',
     maxHeight: maxHeight + 'px',
+    placement: below ? 'below' : 'above',
   }
 
   if (below) {
