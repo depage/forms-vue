@@ -1,6 +1,6 @@
 {
   "name": "@depage/forms-vue",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Vue 3 companion library for depage-forms: input and container components with matching markup and validation.",
   "type": "module",
   "files": [
@@ -27,7 +27,8 @@
     "build": "vite build && vite build --config vite.richtext.config.ts && vue-tsc --emitDeclarationOnly -p tsconfig.build.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "prepublishOnly": "npm run build && npm test"
   },
   "peerDependencies": {
     "vue": "^3.4.0",
@@ -118,5 +119,17 @@
     "richtext",
     "tiptap"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "author": "Frank Hellenkamp <jonas@depage.net> (https://depage.net)",
+  "homepage": "https://github.com/depage/forms-vue",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/depage/forms-vue.git"
+  },
+  "bugs": {
+    "url": "https://github.com/depage/forms-vue/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }
