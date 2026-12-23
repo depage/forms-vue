@@ -9,13 +9,16 @@ import {
   DpSingleInput,
   DpMultipleInput,
 } from '../../src'
+import { DpRichtext } from '../../src/richtext'
 
-// The 15 runtime variables of the depage-forms stylesheet, with the
+// The runtime variables of the depage-forms stylesheet, with the
 // library defaults hardcoded (the sass variables in
 // src/styles/depage-forms.scss are the build-time source; these are the
-// runtime override points). The tom-select ($select-*) variables are
-// not part of this — they configure the bundled tom-select stylesheet,
-// which @depage/forms-vue does not import.
+// runtime override points). The control padding also carries vertical
+// and horizontal overrides — unset they fall back to the single padding,
+// set they drive that axis on its own. The tom-select ($select-*)
+// variables are not part of this — they configure the bundled
+// tom-select stylesheet, which @depage/forms-vue does not import.
 interface VariableSpec {
   /** the css custom property, without the leading dashes */
   prop: string
@@ -43,6 +46,9 @@ const VARIABLES: VariableSpec[] = [
   { prop: 'depage-form-label-error-color', label: 'Label (error)', kind: 'color', def: '#ff0000' },
   { prop: 'depage-form-border-radius', label: 'Border radius', kind: 'size', def: '0', units: ['px', 'em', 'rem', '%'], min: 0 },
   { prop: 'depage-form-control-padding', label: 'Control padding', kind: 'size', def: '0.2em', units: ['px', 'em', 'rem'] },
+  // unset by default — they fall back to the control padding above
+  { prop: 'depage-form-control-padding-vertical', label: 'Padding vertical', kind: 'size', def: '', units: ['px', 'em', 'rem'] },
+  { prop: 'depage-form-control-padding-horizontal', label: 'Padding horizontal', kind: 'size', def: '', units: ['px', 'em', 'rem'] },
   { prop: 'depage-form-control-line-height', label: 'Control line height', kind: 'size', def: '1.8em', units: ['px', 'em', 'rem'] },
   { prop: 'depage-form-max-width', label: 'Form max width', kind: 'size', def: '40em', units: ['px', 'em', 'rem', '%'] },
 ]
@@ -95,11 +101,13 @@ const varsStyle = computed<Record<string, string>>(() => {
 const text = ref('Depage is a content management system')
 const select = ref('option two')
 const combobox = ref('')
+const comboboxMultiple = ref<string[]>(['option one'])
 const multiple = ref<string[]>(['option one'])
 const radio = ref('option one')
 const checkbox = ref(true)
 const textarea = ref('The form on the left reads its colors, borders and sizes from the css custom properties on the right.')
 const errorField = ref('')
+const richtext = ref('<p>Richtext at the end of the form — its editor box follows the padding and colors too.</p>')
 
 const optionList = {
   'option one': 'Label one',
@@ -149,6 +157,13 @@ function colorInput(value: string): string {
             skin="combobox"
             :list="optionList"
           />
+          <DpMultipleInput
+            v-model="comboboxMultiple"
+            name="comboboxMultiple"
+            label="Combobox (chips)"
+            skin="combobox"
+            :list="optionList"
+          />
           <DpSingleInput
             v-model="radio"
             name="radio"
@@ -170,6 +185,12 @@ function colorInput(value: string): string {
             label="Required"
             required
             error-message="This field is required"
+          />
+          <DpRichtext
+            v-model="richtext"
+            name="richtext"
+            label="Richtext"
+            :allowed-tags="['p', 'br', 'b', 'strong', 'i', 'em', 'a', 'ul', 'ol']"
           />
         </DpFieldset>
       </DpForm>
@@ -229,10 +250,6 @@ function colorInput(value: string): string {
 /* the example is wider than the demo shell's default column — the form
    itself is capped by --depage-form-max-width, the shell must not clip
    it */
-.variables-example {
-  margin-left: -2.5em;
-  margin-right: -2.5em;
-}
 .variables-layout {
   display: flex;
   align-items: flex-start;
@@ -243,7 +260,14 @@ function colorInput(value: string): string {
   min-width: 0;
 }
 .variables-panel {
-  flex: 0 0 320px;
+  flex: 0 0 280px;
+  /* a right sidebar — it stays in view while the example form scrolls,
+     and scrolls its own rows when it is taller than the viewport */
+  position: sticky;
+  top: 1em;
+  align-self: flex-start;
+  max-height: calc(100vh - 2em);
+  overflow-y: auto;
 }
 .variable-row {
   display: flex;
@@ -262,7 +286,7 @@ function colorInput(value: string): string {
   flex: 0 0 auto;
 }
 .variable-text {
-  width: 6em;
+  width: 5em;
   padding: 0.15em 0.3em;
   border: 1px solid #999;
   border-radius: 3px;

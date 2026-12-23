@@ -106,6 +106,5 @@ const current = computed(() => examples.find((e) => e.id === currentId.value) ??
 .demo-main {
   flex: 1;
   padding: 2.5em;
-  max-width: 720px;
 }
 </style>

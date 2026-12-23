@@ -71,6 +71,12 @@ $select-border-radius: $depageFormBorderRadius;
 
 // }}}
 
+// the control padding shorthand for the control rules — the vertical
+// and horizontal custom properties fall back to the single control
+// padding when unset, so a host drives both axes from the single value
+// or sets them apart (they are opt-in overrides, not emitted defaults)
+$depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-form-control-padding)) var(--depage-form-control-padding-horizontal, var(--depage-form-control-padding));
+
 .depage-form {
   max-width: var(--depage-form-max-width);
 
@@ -310,7 +316,7 @@ $select-border-radius: $depageFormBorderRadius;
     border-width: 1px;
     border-style: solid;
     border-color: var(--depage-form-border-color);
-    padding: var(--depage-form-control-padding);
+    padding: $depageControlPadding;
     background-color: var(--depage-form-input-background);
     border-radius: var(--depage-form-border-radius);
 
@@ -759,7 +765,7 @@ $select-border-radius: $depageFormBorderRadius;
   }
   .input-richtext .textarea {
     position: relative;
-    padding: 0.2em;
+    padding: $depageControlPadding;
     .textarea-content {
       margin-bottom: 0;
       &:focus {
@@ -831,7 +837,7 @@ $select-border-radius: $depageFormBorderRadius;
     border: 1px solid var(--depage-form-border-color);
     border-radius: var(--depage-form-border-radius);
     background-color: var(--depage-form-input-background);
-    padding: var(--depage-form-control-padding);
+    padding: $depageControlPadding;
     padding-right: 1.4em; /* room for the arrow */
     /* the search input takes its font (incl. the line-height) from here
        via font: inherit — the control carries the knob so the combobox
