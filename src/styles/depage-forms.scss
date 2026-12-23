@@ -49,6 +49,11 @@ $depageFormLabelErrorColor: $depageFormErrorColor !default;
 $depageFormControlPadding: 0.3em !default;
 $depageFormControlLineHeight: 1.4em !default;
 
+// the label column of the field rows — the layouts grid the label and
+// the control into two columns; the gap is the space between them
+$depageFormLabelWidth: 33.3333% !default;
+$depageFormLabelGap: 0.6em !default;
+
 // tom-select — the php library configured the tom-select stylesheet
 // through these (mapped onto the depage-forms colors). Kept for the
 // re-import path; the .ts-* rules below carry the values inline.
@@ -97,18 +102,60 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   --depage-form-label-error-color: #{$depageFormLabelErrorColor};
   --depage-form-control-padding: #{$depageFormControlPadding};
   --depage-form-control-line-height: #{$depageFormControlLineHeight};
+  --depage-form-label-width: #{$depageFormLabelWidth};
+  --depage-form-label-gap: #{$depageFormLabelGap};
 
-  // {{{ layouts — labels on left (the default)
+  // {{{ layouts — the field rows are grids
+  //
+  // The label column and the control column come from the two layout
+  // variables (--depage-form-label-width, --depage-form-label-gap); the
+  // layouts below only swap the template and the placement. Four field
+  // shapes (docs/layout-refactor-plan.md):
+  //
+  //   A  p > label > (span.depage-label + control)   text-like fields
+  //   B  p > (span.depage-label + radio group)       radio fields
+  //   C  .input-richtext > (label + .textarea)       richtext
+  //   D  p > label > (checkbox + span.depage-label)  boolean — own
+  //      template; the layout classes do not move it (as with floats)
+  //
+  // The error message stays absolutely positioned against the field
+  // wrapper (position: relative below); the help message of the radio
+  // fields spans the row.
   &,
   &.labels-on-left,
   .labels-on-left {
-    .depage-label {
-      float: left;
-      width: 33.3333%;
-      padding-right: 0.6em;
+    // shapes A + B — the inner label (A) and the radio row (B) are the
+    // grid containers; the controls fill their track (the width rules)
+    p:not(.input-boolean) > label,
+    p:has(> .depage-label) {
+      display: grid;
+      grid-template-columns: var(--depage-form-label-width) 1fr;
+      column-gap: var(--depage-form-label-gap);
+      align-items: start;
     }
-    > p {
-      clear: left;
+    // shape B: the help message spans both columns
+    p:has(> .depage-label) > .helpMessage {
+      grid-column: 1 / -1;
+    }
+    // shape C: the editor is a grid item like any control — it sits
+    // beside the label whatever its display
+    .input-richtext {
+      display: grid;
+      grid-template-columns: var(--depage-form-label-width) 1fr;
+      column-gap: var(--depage-form-label-gap);
+      align-items: start;
+      // no label element (v-if'd away): the editor takes the full width
+      &:not(:has(> label)) {
+        grid-template-columns: 1fr;
+      }
+    }
+    // shape D: boolean — the checkbox takes an auto column, the label
+    // the rest
+    .input-boolean > label {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: var(--depage-form-label-gap);
+      align-items: start;
     }
     .errormessage {
       right: 0;
@@ -120,13 +167,26 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   // {{{ layouts — labels on right
   &.labels-on-right,
   .labels-on-right {
-    .depage-label {
-      float: right;
-      width: 33.3333%;
-      padding-left: 0.6em;
+    p:not(.input-boolean) > label,
+    p:has(> .depage-label) {
+      grid-template-columns: 1fr var(--depage-form-label-width);
     }
-    > p {
-      clear: right;
+    .input-richtext {
+      grid-template-columns: 1fr var(--depage-form-label-width);
+      &:not(:has(> label)) {
+        grid-template-columns: 1fr;
+      }
+    }
+    // the label lands in the right column — shape C's grid item is the
+    // label element, the other shapes' the span inside it; the control
+    // (auto-placed) takes the free left column
+    .depage-label {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .input-richtext > label {
+      grid-column: 2;
+      grid-row: 1;
     }
     .errormessage {
       right: 33.3333%;
@@ -138,18 +198,12 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   // {{{ layouts — labels on top
   &.labels-on-top,
   .labels-on-top {
-    .depage-label {
-      float: none;
-      width: 100%;
-    }
-    input,
-    button,
-    select,
-    textarea,
-    .textarea,
-    .ts-control,
-    .depage-combobox {
-      width: 100%;
+    // one column — the label row, then the control row (the label's
+    // bottom padding is the gap)
+    p:not(.input-boolean) > label,
+    p:has(> .depage-label),
+    .input-richtext {
+      grid-template-columns: 1fr;
     }
     .errormessage {
       right: 0;
@@ -158,51 +212,29 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
     }
   }
   // }}}
-  // {{{ layouts — mobile: the labels stack, the fields run full width
+  // {{{ layouts — mobile: everything stacks, the fields run full width
   @media screen and (max-width: $depageFormMobileWidth) {
-    // the labels stack and the fields run full width — the default
-    // layout first, then every labels-on-* variant (the class sits on
-    // the form itself or on a nested container)
-    .depage-label {
-      float: none;
-      width: 100%;
-      padding-left: 0;
-      padding-right: 0;
-    }
-    input,
-    button,
-    select,
-    textarea,
-    .textarea,
-    .ts-control,
-    .depage-combobox {
-      width: 100%;
-    }
-    .errormessage {
-      right: 0;
-      padding-right: 1em;
-      max-width: 100%;
-    }
+    // the same single-column grid as labels-on-top, for every layout
+    // variant (the class sits on the form itself or on a nested
+    // container); the boolean keeps its checkbox row
+    &,
     &.labels-on-left,
     &.labels-on-right,
     &.labels-on-top,
     .labels-on-left,
     .labels-on-right,
     .labels-on-top {
-      .depage-label {
-        float: none;
-        width: 100%;
-        padding-left: 0;
-        padding-right: 0;
+      p:not(.input-boolean) > label,
+      p:has(> .depage-label),
+      .input-richtext {
+        grid-template-columns: 1fr;
       }
-      input,
-      button,
-      select,
-      textarea,
-      .textarea,
-      .ts-control,
-      .depage-combobox {
-        width: 100%;
+      // the right layout's explicit placement must not survive the
+      // stack — the items flow into the single column again
+      .depage-label,
+      .input-richtext > label {
+        grid-column: auto;
+        grid-row: auto;
       }
       .errormessage {
         right: 0;
@@ -216,9 +248,6 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   // {{{ input and label sizes
   .depage-label {
     display: block;
-    /* border-box — the layout gives the label a percentage width plus
-       padding; border-box keeps that width exact so label + control
-       add up to 100% and the control does not wrap below the float */
     box-sizing: border-box;
     height: 1em;
     min-height: 1em;
@@ -227,13 +256,7 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   }
   .input-boolean input {
     display: block;
-    float: left;
     margin-top: 0.5em;
-  }
-  .input-boolean .depage-label {
-    display: block;
-    float: none;
-    width: auto;
   }
   p,
   .depage-label {
@@ -244,15 +267,6 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   // content inside it, which a p cannot hold — so the p-based rules
   // above do not match it; it gets the same treatment (the margins are
   // the p default, which a div does not get on its own)
-  > .input-richtext,
-  &.labels-on-left > .input-richtext,
-  .labels-on-left > .input-richtext {
-    clear: left;
-  }
-  &.labels-on-right > .input-richtext,
-  .labels-on-right > .input-richtext {
-    clear: right;
-  }
   .input-richtext {
     position: relative;
     line-height: var(--depage-form-control-line-height);
@@ -266,7 +280,8 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
 
     &:after {
       content: "▾";
-      top: calc(-1 * var(--depage-form-control-padding) + 1px);
+      top: 50%;
+      transform: translateY(-50%);
       right: 0.4em;
       position: absolute;
       pointer-events:none;
@@ -278,11 +293,10 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   textarea,
   .textarea,
   .ts-control {
-    /* border-box — the percentage widths include the control's padding
-       and border, so the 66.6667% control fits beside the 33.3333%
-       floated label (100% total) instead of wrapping below it */
     box-sizing: border-box;
-    width: 66.6667%;
+    /* the controls fill their grid track — the label/control split is
+       the layout's job, not the control's width */
+    width: 100%;
     font-family: inherit;
     font-size: 1em;
     color: var(--depage-form-text-color);
@@ -773,12 +787,6 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   }
   .input-richtext .textarea {
     position: relative;
-    // inline-block so the editor flows beside the floated label of the
-    // labels-on-left layout, like the inline controls of the p-based
-    // fields do — a block div cannot sit beside a float and would
-    // overlap the label (the p-based rules do not reach this div)
-    display: inline-block;
-    vertical-align: top;
     // the control padding lives on the editor (.tiptap) below, not on
     // the wrapper: padding on the wrapper is dead space — it is outside
     // the contenteditable, so clicking it does not focus the editor
@@ -796,6 +804,13 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
       white-space: pre-wrap;
       word-wrap: break-word;
       overflow-wrap: break-word;
+
+      & > *:first-child {
+        margin-top: 0;
+      }
+      & > *:last-child {
+        margin-bottom: 0;
+      }
     }
     // the contenteditable view (tiptap prepends "tiptap" to the
     // prosemirror classes) carries the control padding and the min
@@ -842,15 +857,14 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   // phrasing only); the a11y roles carry the semantics. The look mirrors
   // the tom-select dropdown (same default colors).
   //
-  // The wrapper takes the place of the select in the field layout:
-  // inline-block next to the floated label, the width the layouts give
-  // the inputs.
+  // The wrapper takes the place of the select in the field layout: it
+  // fills the control column of the field grid (the label column is the
+  // layout's job, not the control's width).
   .depage-combobox {
     position: relative;
-    display: inline-block;
-    width: 66.6667%;
+    box-sizing: border-box;
+    width: 100%;
     font-size: 1em;
-    vertical-align: top;
   }
   // the control box — the same box the inputs get (border, background),
   // the right padding leaves room for the arrow — kept as tight as the

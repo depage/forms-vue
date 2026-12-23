@@ -49,7 +49,9 @@ const VARIABLES: VariableSpec[] = [
   // unset by default — they fall back to the control padding above
   { prop: 'depage-form-control-padding-vertical', label: 'Padding vertical', kind: 'size', def: '', units: ['px', 'em', 'rem'] },
   { prop: 'depage-form-control-padding-horizontal', label: 'Padding horizontal', kind: 'size', def: '', units: ['px', 'em', 'rem'] },
-  { prop: 'depage-form-control-line-height', label: 'Control line height', kind: 'size', def: '1.8em', units: ['px', 'em', 'rem'] },
+  { prop: 'depage-form-control-line-height', label: 'Control line height', kind: 'size', def: '1.4em', units: ['px', 'em', 'rem'] },
+  { prop: 'depage-form-label-width', label: 'Label width', kind: 'size', def: '33.3333%', units: ['%', 'em', 'px'] },
+  { prop: 'depage-form-label-gap', label: 'Label gap', kind: 'size', def: '0.6em', units: ['px', 'em', 'rem'] },
   { prop: 'depage-form-max-width', label: 'Form max width', kind: 'size', def: '40em', units: ['px', 'em', 'rem', '%'] },
 ]
 
@@ -110,13 +112,14 @@ const errorField = ref('')
 const richtext = ref('<p>Richtext at the end of the form — its editor box follows the padding and colors too.</p>')
 
 // the layout switch — the class on the example form drives the field
-// layout for the whole set; the empty value is the default (labels on
-// the left), the others select the labels-on-* variants
-const layout = ref('')
+// layout for the whole set; the "default" value carries no class, the
+// others select the labels-on-* variants. The radios live in the panel
+// (fieldset "Layout") like the other options
+const layout = ref('default')
 const layouts = [
-  { value: '', label: 'Labels left' },
-  { value: 'labels-on-right', label: 'Labels right' },
-  { value: 'labels-on-top', label: 'Labels top' },
+  { value: 'default', label: 'Left' },
+  { value: 'labels-on-right', label: 'Right' },
+  { value: 'labels-on-top', label: 'Top' },
 ]
 
 const optionList = {
@@ -138,30 +141,17 @@ function colorInput(value: string): string {
     <p>
       The form on the left is styled entirely through the
       <code>--depage-form-*</code> custom properties the stylesheet
-      emits — set them on the right and the form follows. The panel is
+      emits — set them on the right and the form follows. The Layout
+      fieldset switches the label layout for the whole set. The panel is
       its own <code>depage-form</code> and keeps the library defaults.
     </p>
-
-    <div class="variables-toolbar">
-      <span class="variables-toolbar-label">Layout</span>
-      <button
-        v-for="option in layouts"
-        :key="option.label"
-        type="button"
-        class="variables-layout-button"
-        :class="{ active: layout === option.value }"
-        @click="layout = option.value"
-      >
-        {{ option.label }}
-      </button>
-    </div>
 
     <div class="variables-layout">
       <!-- the example form — the variables land on this element, and
            the layout class drives the field layout for the whole set -->
       <DpForm
         name="variablesExample"
-        :class="'variables-target' + (layout ? ' ' + layout : '')"
+        :class="'variables-target' + (layout === 'default' ? '' : ' ' + layout)"
         :style="varsStyle"
         submit-label=""
         @submit.prevent
@@ -222,6 +212,20 @@ function colorInput(value: string): string {
 
       <!-- the panel — its own depage-form, no bound variables -->
       <DpForm name="variablesPanel" class="variables-panel" submit-label="" @submit.prevent>
+        <DpFieldset name="layout" label="Layout">
+          <div class="variable-row variable-row-layout">
+            <label v-for="option in layouts" :key="option.value" class="layout-option">
+              <input
+                type="radio"
+                name="variablesLayout"
+                :value="option.value"
+                v-model="layout"
+              >
+              {{ option.label }}
+            </label>
+          </div>
+        </DpFieldset>
+
         <DpFieldset name="colors" label="Colors">
           <div v-for="variable in VARIABLES.filter((v) => v.kind === 'color')" :key="variable.prop" class="variable-row">
             <label :for="'color-' + variable.prop" class="variable-label">{{ variable.label }}</label>
@@ -272,35 +276,25 @@ function colorInput(value: string): string {
 </template>
 
 <style scoped>
-/* the layout switch above the example */
-.variables-toolbar {
+/* the layout switch — radio rows in the panel, like the other options */
+.variable-row-layout {
+  gap: 0.7em;
+}
+.layout-option {
   display: flex;
   align-items: center;
-  gap: 0.4em;
-  margin-bottom: 1.2em;
-}
-.variables-toolbar-label {
-  font-size: 0.85em;
-  font-weight: bold;
-  margin-right: 0.3em;
-}
-.variables-layout-button {
-  padding: 0.25em 0.7em;
-  border: 1px solid #999;
-  border-radius: 3px;
-  background: #fff;
-  color: #333;
-  font: inherit;
+  gap: 0.25em;
   font-size: 0.85em;
   cursor: pointer;
 }
-.variables-layout-button:hover {
-  background: #eee;
-}
-.variables-layout-button.active {
-  background: #2f88d0;
-  border-color: #2f88d0;
-  color: #fff;
+/* the radio is a plain input inside the panel form — it must not take
+   the control box the vendor rules give the form inputs */
+.layout-option input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
 }
 /* the example is wider than the demo shell's default column — the form
    itself is capped by --depage-form-max-width, the shell must not clip
@@ -358,6 +352,9 @@ function colorInput(value: string): string {
   cursor: pointer;
 }
 .variable-unit {
+  /* the vendor gives the form's selects a full-width control box — in
+     the panel's flex row the select takes its content width */
+  width: auto;
   padding: 0.15em 0.2em;
   border: 1px solid #999;
   border-radius: 3px;
