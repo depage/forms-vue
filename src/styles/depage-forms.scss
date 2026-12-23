@@ -26,6 +26,8 @@
 $depageFormMaxWidth: 40em !default;
 $depageFormMobileWidth: 600px !default;
 $depageFormBorderRadius: 0 !default;
+// the focus ring sits this far clear of the control's border
+$depageFormOutlineOffset: 2px !default;
 
 // colors
 $depageFormTextColor: #000000 !default;
@@ -89,6 +91,7 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   // are the build-time source; these are the runtime override points
   --depage-form-max-width: #{$depageFormMaxWidth};
   --depage-form-border-radius: #{$depageFormBorderRadius};
+  --depage-form-outline-offset: #{$depageFormOutlineOffset};
   --depage-form-text-color: #{$depageFormTextColor};
   --depage-form-error-color: #{$depageFormErrorColor};
   --depage-form-selection-color: #{$depageFormSelectionColor};
@@ -256,7 +259,9 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   }
   .input-boolean input {
     display: block;
-    margin-top: 0.5em;
+    /* center the native checkbox (about 1em tall) with the label's
+       first line — the float-era 0.5em sat too low for the grid */
+    margin-top: calc((var(--depage-form-control-line-height) - 1em) / 2);
   }
   p,
   .depage-label {
@@ -341,6 +346,9 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
     padding: $depageControlPadding;
     background-color: var(--depage-form-input-background);
     border-radius: var(--depage-form-border-radius);
+    // the browser focus ring sits clear of the border — the offset is
+    // a knob like the padding and the radius
+    outline-offset: var(--depage-form-outline-offset);
 
     &:hover {
       border-color: var(--depage-form-border-color-focus);
@@ -847,6 +855,18 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
       margin-bottom: 1em;
     }
   }
+  // the field state — the component toggles .focus on the wrapper while
+  // the editor has focus; the box takes the same hover and focus state
+  // the inputs' rules give the controls, the focus ring like theirs
+  .input-richtext .textarea:hover {
+    border-color: var(--depage-form-border-color-focus);
+  }
+  .input-richtext.focus .textarea {
+    border-color: var(--depage-form-border-color-focus);
+    background-color: var(--depage-form-input-background-focus);
+    outline: auto;
+    outline-offset: var(--depage-form-outline-offset);
+  }
   // }}}
   // {{{ combobox skin
   // DpSingleInput/DpMultipleInput with skin="combobox" render the
@@ -885,13 +905,26 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
        height follows it like the text inputs' */
     line-height: var(--depage-form-control-line-height);
     cursor: text;
+    outline-offset: var(--depage-form-outline-offset);
+    // the same states the inputs' rules give the controls — hover and
+    // focus-within; the search input inside suppresses its own outline,
+    // so the control box carries the focus ring
+    &:hover {
+      border-color: var(--depage-form-border-color-focus);
+    }
     &:focus-within {
       border-color: var(--depage-form-border-color-focus);
+      background-color: var(--depage-form-input-background-focus);
+      outline: auto;
     }
   }
   .depage-combobox.disabled .depage-combobox-control {
     opacity: 0.4;
     cursor: default;
+
+    &:hover {
+      border-color: var(--depage-form-border-color);
+    }
   }
   // the chips of the picked options (multiple mode) — the tom-select
   // item look; the contents display lets the chips wrap with the input

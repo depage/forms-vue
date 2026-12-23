@@ -45,6 +45,7 @@ const VARIABLES: VariableSpec[] = [
   { prop: 'depage-form-border-color-error', label: 'Border (error)', kind: 'color', def: '#ff0000' },
   { prop: 'depage-form-label-error-color', label: 'Label (error)', kind: 'color', def: '#ff0000' },
   { prop: 'depage-form-border-radius', label: 'Border radius', kind: 'size', def: '0', units: ['px', 'em', 'rem', '%'], min: 0 },
+  { prop: 'depage-form-outline-offset', label: 'Outline offset', kind: 'size', def: '2px', units: ['px', 'em', 'rem'] },
   { prop: 'depage-form-control-padding', label: 'Control padding', kind: 'size', def: '0.2em', units: ['px', 'em', 'rem'] },
   // unset by default — they fall back to the control padding above
   { prop: 'depage-form-control-padding-vertical', label: 'Padding vertical', kind: 'size', def: '', units: ['px', 'em', 'rem'] },

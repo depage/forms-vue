@@ -4,6 +4,7 @@
 // it: the value is plain html whose elements carry data-dbid ids, the
 // content the xml database stores.
 import { computed, ref } from 'vue'
+import { DpForm } from '../../src'
 import { DpRichtext } from '../../src/richtext'
 import '../../src/styles/depage-forms.scss'
 
@@ -77,38 +78,23 @@ const formatted = computed(() => {
       in. "Simulate save" replays the id mapping of the depage xml
       database (placeholder ids → database ids).
     </p>
-    <DpRichtext
-      ref="editor"
-      v-model="value"
-      name="richtext-demo"
-      label="Text"
-      :allowed-tags="[
-        'p', 'br', 'b', 'strong', 'i', 'em', 'small', 'sub', 'sup', 'u', 's',
-        'a', 'ul', 'ol', 'h1', 'h2', 'blockquote', 'table',
-      ]"
-    />
-    <p>
-      <button class="button" @click="fakeSave">Simulate save</button>
-    </p>
+    <DpForm name="richtextDemo" submit-label="Simulate save" class="labels-on-top" @submit.prevent="fakeSave">
+      <DpRichtext
+        ref="editor"
+        v-model="value"
+        name="richtext-demo"
+        label="Text"
+        :allowed-tags="[
+          'p', 'br', 'b', 'strong', 'i', 'em', 'small', 'sub', 'sup', 'u', 's',
+          'a', 'ul', 'ol', 'h1', 'h2', 'blockquote', 'table',
+        ]"
+      />
+    </DpForm>
     <pre v-if="value" class="example-values">{{ formatted }}</pre>
   </div>
 </template>
 
 <style scoped>
-/* The field box like the demo's plain textareas — the UA border and
-   padding (the depage-forms.scss rules for the box are scoped under
-   .depage-form, which the demo does not wrap around). The content
-   keeps the demo font instead of the monospace of a textarea. */
-.example :deep(.textarea) {
-  border: 1px solid rgb(118, 118, 118);
-  padding: 2px;
-  background: #fff;
-  min-height: 4em;
-  font-family: inherit;
-  font-size: 1em;
-  color: #000;
-}
-
 /* the value display — the demo convention plus the wrapping of the
    long lines (a serialized table stays readable) */
 .example-values {
