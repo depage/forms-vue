@@ -5,7 +5,7 @@
 // content the xml database stores.
 import { computed, ref } from 'vue'
 import { DpRichtext } from '../../src/richtext'
-import '../../src/styles/depage-forms.css'
+import '../../src/styles/depage-forms.scss'
 
 const value = ref('<p data-dbid="1">Hello <strong data-dbid="2">world</strong></p>')
 
@@ -96,7 +96,7 @@ const formatted = computed(() => {
 
 <style scoped>
 /* The field box like the demo's plain textareas — the UA border and
-   padding (the depage-forms.css rules for the box are scoped under
+   padding (the depage-forms.scss rules for the box are scoped under
    .depage-form, which the demo does not wrap around). The content
    keeps the demo font instead of the monospace of a textarea. */
 .example :deep(.textarea) {

@@ -194,13 +194,15 @@ function normalizeList(
     <template v-if="skin === 'select'">
       <label>
         <span class="depage-label" v-html="`${labelHtml}${markerHtml}`" />
-        <select
-          :name="name"
-          :required="required || undefined"
-          :disabled="disabled || undefined"
-          @change="onPick(($event.target as HTMLSelectElement).value)"
-          v-html="selectHtml"
-        ></select>
+        <span class="select-wrapper">
+          <select
+            :name="name"
+            :required="required || undefined"
+            :disabled="disabled || undefined"
+            @change="onPick(($event.target as HTMLSelectElement).value)"
+            v-html="selectHtml"
+          ></select>
+        </span>
       </label>
     </template>
     <template v-else-if="skin === 'combobox'">

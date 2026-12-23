@@ -45,18 +45,42 @@
     "linkifyjs": "^4.0.0"
   },
   "peerDependenciesMeta": {
-    "@tiptap/core": { "optional": true },
-    "@tiptap/extension-blockquote": { "optional": true },
-    "@tiptap/extension-heading": { "optional": true },
-    "@tiptap/extension-link": { "optional": true },
-    "@tiptap/extension-paragraph": { "optional": true },
-    "@tiptap/extension-subscript": { "optional": true },
-    "@tiptap/extension-superscript": { "optional": true },
-    "@tiptap/extension-table": { "optional": true },
-    "@tiptap/pm": { "optional": true },
-    "@tiptap/starter-kit": { "optional": true },
-    "@tiptap/vue-3": { "optional": true },
-    "linkifyjs": { "optional": true }
+    "@tiptap/core": {
+      "optional": true
+    },
+    "@tiptap/extension-blockquote": {
+      "optional": true
+    },
+    "@tiptap/extension-heading": {
+      "optional": true
+    },
+    "@tiptap/extension-link": {
+      "optional": true
+    },
+    "@tiptap/extension-paragraph": {
+      "optional": true
+    },
+    "@tiptap/extension-subscript": {
+      "optional": true
+    },
+    "@tiptap/extension-superscript": {
+      "optional": true
+    },
+    "@tiptap/extension-table": {
+      "optional": true
+    },
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@tiptap/starter-kit": {
+      "optional": true
+    },
+    "@tiptap/vue-3": {
+      "optional": true
+    },
+    "linkifyjs": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@tiptap/core": "^3.35.2",
@@ -76,6 +100,7 @@
     "jsdom": "~31.0.1",
     "linkifyjs": "^4.4.0",
     "php-parser": "^3.7.0",
+    "sass": "^1.109.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.2",
     "vite-plugin-dts": "^4.4.0",

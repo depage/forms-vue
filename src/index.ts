@@ -66,7 +66,7 @@ export { htmlEscape, normalizeString, parseNumber, formatNumber } from './helper
 export { flattenListOptions } from './helpers/listOptions'
 export type { ListOption } from './helpers/listOptions'
 
-import './styles/depage-forms.css'
+import './styles/depage-forms.scss'
 
 export {
   DpForm,

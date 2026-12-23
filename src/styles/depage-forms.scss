@@ -1,0 +1,1068 @@
+// depage-forms.scss
+//
+// The @depage/forms-vue stylesheet — a port of the php htmlform
+// stylesheet (composer package depage/htmlform, src/sass/depage-forms.scss),
+// restructured as sass. The parameters are sass variables — the source of
+// truth — and are emitted as css custom properties on .depage-form; the
+// rules reference the custom properties, not the literals. A host (or a
+// single container inside one) overrides them at runtime without
+// recompiling:
+//
+//     .my-pane .depage-form { --depage-form-border-color: #ccc; }
+//
+// The tom-select variables ($select-*) are kept from the php version for
+// the re-import path: @depage/forms-vue does not import the tom-select
+// stylesheet (the DpCombobox component covers the select role and the
+// .ts-* section below carries the same look as plain css), but the
+// variables stay so the file remains a faithful basis for the php version.
+//
+// No mixins and no vendor prefixes — native css only (border-radius,
+// box-shadow, box-sizing); the php radius/box-shadow mixins were for old
+// browsers the vue interface does not target.
+
+// {{{ variables
+
+// basics
+$depageFormMaxWidth: 40em !default;
+$depageFormMobileWidth: 600px !default;
+$depageFormBorderRadius: 0 !default;
+
+// colors
+$depageFormTextColor: #000000 !default;
+$depageFormErrorColor: #ff0000 !default;
+$depageFormSelectionColor: $depageFormTextColor !default;
+$depageFormSelectionBackground: #bbddff !default;
+$depageFormInputBackground: #ffffff !default;
+$depageFormInputBackgroundFocus: #ffffff !default;
+$depageFormInputBackgroundError: #ffffff !default;
+$depageFormBorderColor: #999999 !default;
+$depageFormBorderColorFocus: #000000 !default;
+$depageFormBorderColorError: $depageFormErrorColor !default;
+$depageFormLabelErrorColor: $depageFormErrorColor !default;
+
+// the control height knobs (a forms-vue addition — no php equivalent):
+// the text input and the combobox search get their height from the line
+// box; the native select ignores the line box (it sizes itself from the
+// font metrics), so it takes the same value as its explicit content
+// height — the two knobs together keep select, text input and combobox
+// on one height
+$depageFormControlPadding: 0.3em !default;
+$depageFormControlLineHeight: 1.4em !default;
+
+// tom-select — the php library configured the tom-select stylesheet
+// through these (mapped onto the depage-forms colors). Kept for the
+// re-import path; the .ts-* rules below carry the values inline.
+$select-color-text: $depageFormTextColor;
+$select-color-border: $depageFormBorderColor;
+$select-color-highlight: $depageFormSelectionBackground;
+$select-color-input: $depageFormInputBackground;
+$select-color-item: $depageFormInputBackground;
+$select-color-item-text: $depageFormTextColor;
+$select-color-item-border: $depageFormBorderColor;
+$select-color-item-active: $depageFormSelectionBackground;
+$select-color-item-active-text: $depageFormSelectionColor;
+$select-color-dropdown: $depageFormInputBackground;
+$select-color-dropdown-border: $depageFormBorderColor;
+$select-color-dropdown-item-active: $depageFormSelectionBackground;
+$select-color-dropdown-item-active-text: $depageFormSelectionColor;
+$select-color-optgroup: $depageFormInputBackground;
+$select-color-optgroup-text: $depageFormTextColor;
+$select-border-radius: $depageFormBorderRadius;
+
+// }}}
+
+.depage-form {
+  max-width: var(--depage-form-max-width);
+
+  // the parameters as css custom properties — the sass variables above
+  // are the build-time source; these are the runtime override points
+  --depage-form-max-width: #{$depageFormMaxWidth};
+  --depage-form-border-radius: #{$depageFormBorderRadius};
+  --depage-form-text-color: #{$depageFormTextColor};
+  --depage-form-error-color: #{$depageFormErrorColor};
+  --depage-form-selection-color: #{$depageFormSelectionColor};
+  --depage-form-selection-background: #{$depageFormSelectionBackground};
+  --depage-form-input-background: #{$depageFormInputBackground};
+  --depage-form-input-background-focus: #{$depageFormInputBackgroundFocus};
+  --depage-form-input-background-error: #{$depageFormInputBackgroundError};
+  --depage-form-border-color: #{$depageFormBorderColor};
+  --depage-form-border-color-focus: #{$depageFormBorderColorFocus};
+  --depage-form-border-color-error: #{$depageFormBorderColorError};
+  --depage-form-label-error-color: #{$depageFormLabelErrorColor};
+  --depage-form-control-padding: #{$depageFormControlPadding};
+  --depage-form-control-line-height: #{$depageFormControlLineHeight};
+
+  // {{{ layouts — labels on left (the default)
+  &,
+  &.labels-on-left,
+  .labels-on-left {
+    .depage-label {
+      float: left;
+      width: 33.3333%;
+      padding-right: 0.6em;
+    }
+    > p {
+      clear: left;
+    }
+    .errormessage {
+      right: 0;
+      padding-right: 1em;
+      max-width: 66.6666%;
+    }
+  }
+  // }}}
+  // {{{ layouts — labels on right
+  &.labels-on-right,
+  .labels-on-right {
+    .depage-label {
+      float: right;
+      width: 33.3333%;
+      padding-left: 0.6em;
+    }
+    > p {
+      clear: right;
+    }
+    .errormessage {
+      right: 33.3333%;
+      padding-right: 1em;
+      max-width: 66.6666%;
+    }
+  }
+  // }}}
+  // {{{ layouts — labels on top
+  &.labels-on-top,
+  .labels-on-top {
+    .depage-label {
+      float: none;
+      width: 100%;
+    }
+    input,
+    button,
+    select,
+    textarea,
+    .textarea,
+    .ts-control,
+    .depage-combobox {
+      width: 100%;
+    }
+    .errormessage {
+      right: 0;
+      padding-right: 1em;
+      max-width: 100%;
+    }
+  }
+  // }}}
+  // {{{ layouts — mobile: the labels stack, the fields run full width
+  @media screen and (max-width: $depageFormMobileWidth) {
+    .depage-label,
+    &.labels-on-left .depage-label,
+    &.labels-on-right .depage-label,
+    &.labels-on-top .depage-label,
+    .labels-on-left .depage-label,
+    .labels-on-right .depage-label,
+    .labels-on-top .depage-label {
+      float: none;
+      width: 100%;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    input,
+    button,
+    select,
+    textarea,
+    .textarea,
+    .ts-control,
+    &.labels-on-left input,
+    &.labels-on-left button,
+    &.labels-on-left select,
+    &.labels-on-left textarea,
+    &.labels-on-left .textarea,
+    &.labels-on-left .ts-control,
+    &.labels-on-right input,
+    &.labels-on-right button,
+    &.labels-on-right select,
+    &.labels-on-right textarea,
+    &.labels-on-right .textarea,
+    &.labels-on-right .ts-control,
+    &.labels-on-top input,
+    &.labels-on-top button,
+    &.labels-on-top select,
+    &.labels-on-top textarea,
+    &.labels-on-top .textarea,
+    &.labels-on-top .ts-control,
+    .labels-on-left input,
+    .labels-on-left button,
+    .labels-on-left select,
+    .labels-on-left textarea,
+    .labels-on-left .textarea,
+    .labels-on-left .ts-control,
+    .labels-on-right input,
+    .labels-on-right button,
+    .labels-on-right select,
+    .labels-on-right textarea,
+    .labels-on-right .textarea,
+    .labels-on-right .ts-control,
+    .labels-on-top input,
+    .labels-on-top button,
+    .labels-on-top select,
+    .labels-on-top textarea,
+    .labels-on-top .textarea,
+    .labels-on-top .ts-control {
+      width: 100%;
+    }
+    // the combobox runs full width on mobile like the other fields
+    .depage-combobox,
+    &.labels-on-left .depage-combobox,
+    &.labels-on-right .depage-combobox,
+    &.labels-on-top .depage-combobox,
+    .labels-on-left .depage-combobox,
+    .labels-on-right .depage-combobox,
+    .labels-on-top .depage-combobox {
+      width: 100%;
+    }
+    .errormessage,
+    &.labels-on-left .errormessage,
+    &.labels-on-right .errormessage,
+    &.labels-on-top .errormessage,
+    .labels-on-left .errormessage,
+    .labels-on-right .errormessage,
+    .labels-on-top .errormessage {
+      right: 0;
+      padding-right: 1em;
+      max-width: 100%;
+    }
+  }
+  // }}}
+
+  // {{{ input and label sizes
+  .depage-label {
+    display: block;
+    height: 1em;
+    min-height: 1em;
+    height: auto !important;
+    padding-bottom: 0.3em;
+  }
+  .input-boolean input {
+    display: block;
+    float: left;
+    margin-top: 0.5em;
+  }
+  .input-boolean .depage-label {
+    display: block;
+    float: none;
+    width: auto;
+  }
+  p,
+  .depage-label {
+    position: relative;
+    line-height: var(--depage-form-control-line-height);
+  }
+  // the richtext field wrapper is a div, not a p — tiptap renders block
+  // content inside it, which a p cannot hold — so the p-based rules
+  // above do not match it; it gets the same treatment (the margins are
+  // the p default, which a div does not get on its own)
+  > .input-richtext,
+  &.labels-on-left > .input-richtext,
+  .labels-on-left > .input-richtext {
+    clear: left;
+  }
+  &.labels-on-right > .input-richtext,
+  .labels-on-right > .input-richtext {
+    clear: right;
+  }
+  .input-richtext {
+    position: relative;
+    line-height: var(--depage-form-control-line-height);
+    margin: 1em 0;
+  }
+  select {
+    appearance: none;
+  }
+  .input-single.skin-select .select-wrapper {
+    position: relative;
+
+    &:after {
+      content: "▾";
+      top: calc(-1 * var(--depage-form-control-padding) + 1px);
+      right: 0.4em;
+      position: absolute;
+      pointer-events:none;
+    }
+  }
+  input,
+  button,
+  select,
+  textarea,
+  .textarea,
+  .ts-control {
+    width: 66.6667%;
+    font-family: inherit;
+    font-size: 1em;
+    color: var(--depage-form-text-color);
+  }
+  .input-boolean button,
+  .input-boolean input,
+  .input-single button,
+  .input-single input,
+  .input-multiple button,
+  .input-multiple input,
+  .input-country button,
+  .input-country input,
+  .input-button button,
+  .input-button input,
+  .back button,
+  .back input,
+  .cancel button,
+  .cancel input,
+  .submit button,
+  .submit input {
+    width: auto;
+  }
+  .input-single span label,
+  .input-multiple span label,
+  .input-country span label {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .input-single span label span,
+  .input-multiple span label span,
+  .input-country span label span {
+    padding-left: 0.5em;
+    padding-right: 1em;
+    font-size: 1em;
+  }
+  // }}}
+  // {{{ input states
+  input,
+  button,
+  select,
+  textarea,
+  .textarea {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--depage-form-border-color);
+    padding: var(--depage-form-control-padding);
+    background-color: var(--depage-form-input-background);
+    border-radius: var(--depage-form-border-radius);
+  }
+  // the line box that sets the height of the text input, the combobox
+  // search and the textarea; the select ignores it for its height, so it
+  // gets the same value as its explicit content height — one knob scales
+  // all three. (button and the richtext .textarea keep their own height
+  // handling.)
+  input,
+  select,
+  textarea {
+    line-height: var(--depage-form-control-line-height);
+  }
+  input ::-moz-selection, input::-moz-selection,
+  button ::-moz-selection, button::-moz-selection,
+  select ::-moz-selection, select::-moz-selection,
+  textarea ::-moz-selection, textarea::-moz-selection,
+  .textarea ::-moz-selection, .textarea::-moz-selection {
+    color: var(--depage-form-selection-color);
+    background: var(--depage-form-selection-background);
+  }
+  input ::selection, input::selection,
+  button ::selection, button::selection,
+  select ::selection, select::selection,
+  textarea ::selection, textarea::selection,
+  .textarea ::selection, .textarea::selection {
+    color: var(--depage-form-selection-color);
+    background: var(--depage-form-selection-background);
+  }
+  input:required, input:invalid,
+  button:required, button:invalid,
+  select:required, select:invalid,
+  textarea:required, textarea:invalid,
+  .textarea:required, .textarea:invalid {
+    box-shadow: none;
+  }
+  input:hover,
+  button:hover,
+  select:hover,
+  textarea:hover,
+  .textarea:hover {
+    border-color: var(--depage-form-border-color-focus);
+  }
+  input.disabled, input:disabled,
+  button.disabled, button:disabled,
+  select.disabled, select:disabled,
+  textarea.disabled, textarea:disabled,
+  .textarea.disabled, .textarea:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  input.disabled:hover, input:disabled:hover,
+  button.disabled:hover, button:disabled:hover,
+  select.disabled:hover, select:disabled:hover,
+  textarea.disabled:hover, textarea:disabled:hover,
+  .textarea.disabled:hover, .textarea:disabled:hover {
+    border-color: var(--depage-form-border-color);
+  }
+  input.focus, input:focus,
+  button.focus, button:focus,
+  select.focus, select:focus,
+  textarea.focus, textarea:focus,
+  .textarea.focus, .textarea:focus {
+    border-color: var(--depage-form-border-color-focus);
+    background-color: var(--depage-form-input-background-focus);
+  }
+  .readonly input,
+  .readonly button,
+  .readonly select,
+  .readonly textarea,
+  .readonly .textarea {
+    opacity: 0.4;
+  }
+  .error input,
+  .error button,
+  .error select,
+  .error textarea,
+  .error .textarea {
+    border-color: var(--depage-form-border-color-error);
+    background-color: var(--depage-form-input-background-error);
+  }
+  .input-boolean input,
+  .input-boolean input:focus, .input-boolean.error input,
+  .input-single input,
+  .input-single input:focus,
+  .input-single.error input,
+  .input-multiple input,
+  .input-multiple input:focus,
+  .input-multiple.error input {
+    border: none;
+  }
+  .error .depage-label {
+    color: var(--depage-form-label-error-color);
+  }
+  .input-button button,
+  .submit input {
+    background: #cccccc;
+  }
+  .input-button.error button,
+  .submit.error input {
+    border: 1px solid #dddddd;
+    color: #999999;
+    background: #dddddd;
+  }
+  .errormessage {
+    display: block;
+    position: absolute;
+    clear: both;
+    top: 0.2em;
+    font-size: 0.8em;
+    text-align: right;
+  }
+  // }}}
+  // {{{ fieldsets
+  fieldset {
+    /*
+    border: none;
+    border-top: 1px solid;
+    padding: 0;
+    position: relative;
+    background: #eeeeee;
+    */
+  }
+  fieldset legend {
+    /*
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 0.2em;
+    font-weight: bold;
+    background: #dddddd;
+    margin-bottom: 1em;
+    */
+  }
+  // }}}
+  // {{{ stepnav
+  ol.stepnav {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    li {
+      display: table-cell;
+      list-style: none;
+      background: #eeeeee;
+      border-right: 0.3em solid #ffffff;
+      a {
+        display: block;
+        height: 100%;
+        padding: 0.4em;
+        color: var(--depage-form-text-color);
+        text-decoration: none;
+      }
+      &.invalid a::after {
+        content: " !";
+        color: var(--depage-form-error-color);
+        font-weight: bold;
+      }
+      &.current-step {
+        background: #dddddd;
+      }
+    }
+  }
+  // }}}
+
+  // {{{ tom-select
+  // The tom-select look as plain css (the php library bundled the
+  // tom-select stylesheet configured through the $select-* variables —
+  // see the top of this file). Kept for hosts that still run tom-select
+  // and for the re-import path; the DpCombobox component is the
+  // forms-vue select replacement and does not need these.
+  .ts-dropdown-header {
+    position: relative;
+    padding: 5px 8px;
+    border-bottom: 1px solid #999999;
+    background: #f8f8f8;
+    border-radius: 0 0 0 0;
+  }
+  .ts-dropdown-header-close {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    color: #303030;
+    opacity: 0.4;
+    margin-top: -12px;
+    line-height: 20px;
+    font-size: 20px !important;
+    &:hover {
+      color: #000000;
+    }
+  }
+  .ts-dropdown .optgroup-header {
+    color: #303030;
+  }
+  .ts-dropdown .optgroup [data-value] {
+    padding-left: 20px !important;
+  }
+  .ts-dropdown.plugin-optgroup_columns .optgroup {
+    border-right: 1px solid #f2f2f2;
+    border-top: 0 none;
+    float: left;
+    box-sizing: border-box;
+    &:last-child {
+      border-right: 0 none;
+    }
+    &:before {
+      display: none;
+    }
+  }
+  .ts-dropdown.plugin-optgroup_columns .optgroup-header {
+    border-top: 0 none;
+  }
+  .ts-wrapper.plugin-remove_button .item {
+    position: relative;
+    padding-right: 20px !important;
+    .remove {
+      z-index: 1;
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 17px;
+      text-align: center;
+      font-size: 18px;
+      color: inherit;
+      text-decoration: none;
+      vertical-align: middle;
+      display: inline-block;
+      padding: 1px 0 0 0;
+      border-radius: 0 0 0 0;
+      box-sizing: border-box;
+      color: rgb(50%, 50%, 50%);
+      &:hover {
+        background: rgba(0, 0, 0, 0.05);
+      }
+    }
+  }
+  .ts-wrapper.plugin-remove_button .item.active .remove {
+    border-left-color: #cacaca;
+  }
+  .ts-wrapper.plugin-remove_button.disabled .item .remove:hover {
+    background: none;
+  }
+  .ts-wrapper.plugin-remove_button.disabled .item .remove {
+    border-left-color: #ffffff;
+  }
+  .ts-wrapper {
+    position: relative;
+  }
+  .ts-dropdown,
+  .ts-control,
+  .ts-control input {
+    color: #000000;
+    font-family: inherit;
+    font-size: 1em;
+    line-height: 1em;
+    -webkit-font-smoothing: inherit;
+  }
+  .ts-control,
+  .ts-wrapper.single.input-active .ts-control {
+    background: #ffffff;
+    cursor: text;
+    display: inline-block;
+  }
+  .ts-control {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #999999;
+    padding: 8px 8px;
+    display: inline-block;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    border-radius: 0;
+  }
+  .ts-wrapper.multi .ts-control.has-items {
+    padding: 6px 8px 3px;
+  }
+  .ts-control.full {
+    background-color: #ffffff;
+  }
+  .ts-control.disabled,
+  .ts-control.disabled * {
+    cursor: default !important;
+  }
+  .ts-control.focus {
+    border-color: #000000;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0 0.2em rgba(0, 0, 0, 0.5);
+  }
+  .error .ts-control {
+    border-color: #ff0000;
+  }
+  .ts-control > * {
+    vertical-align: baseline;
+    display: inline-block;
+  }
+  .ts-wrapper.multi .ts-control > .item {
+    cursor: pointer;
+    margin: 0 3px 3px 0;
+    padding: 2px 6px;
+    background: rgb(90%, 90%, 90%);
+    color: #000000;
+    border-radius: 0;
+    &.active {
+      color: #000000;
+      background: #bbddff;
+    }
+  }
+  .ts-wrapper.multi .ts-control.disabled > .item,
+  .ts-wrapper.multi .ts-control.disabled > .item.active {
+    color: #7d7d7d;
+    background: #ffffff;
+    border: 0 solid #ffffff;
+  }
+  .ts-control > input {
+    display: inline-block !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: 100% !important;
+    margin: 0 2px 0 0 !important;
+    text-indent: 0 !important;
+    border: 0 none !important;
+    background: none !important;
+    line-height: inherit !important;
+    -webkit-user-select: auto !important;
+    box-shadow: none !important;
+    &::-ms-clear {
+      display: none;
+    }
+    &:focus {
+      outline: none !important;
+    }
+  }
+  .ts-control::after {
+    content: " ";
+    display: block;
+    clear: left;
+  }
+  .ts-control.dropdown-active::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    background: #f0f0f0;
+    height: 1px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+  }
+  .ts-control.dropdown-active {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .ts-dropdown {
+    position: absolute;
+    z-index: 100000;
+    border: 1px solid #000000;
+    background: #ffffff;
+    margin: -1px 0 0 0;
+    border-top: 0 none;
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border-radius: 0 0 0 0;
+  }
+  .ts-dropdown [data-selectable] {
+    cursor: pointer;
+    overflow: hidden;
+    .highlight {
+      background: rgba(125, 168, 208, 0.2);
+      border-radius: 1px;
+    }
+  }
+  .ts-dropdown [data-selectable],
+  .ts-dropdown .optgroup-header {
+    padding: 5px 8px;
+  }
+  .ts-dropdown .optgroup:first-child .optgroup-header {
+    border-top: 0 none;
+  }
+  .ts-dropdown .optgroup-header {
+    color: #303030;
+    background: #ffffff;
+    cursor: default;
+  }
+  .ts-dropdown .active {
+    color: #000000;
+    background: #bbddff;
+    &.create {
+      color: #495c68;
+    }
+  }
+  .ts-dropdown .create {
+    color: rgba(48, 48, 48, 0.5);
+  }
+  .ts-dropdown-content {
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 200px;
+  }
+  .ts-wrapper.single .ts-control,
+  .ts-wrapper.single .ts-control input {
+    cursor: pointer;
+  }
+  .ts-wrapper.single.input-active .ts-control,
+  .ts-wrapper.single.input-active .ts-control input {
+    cursor: text;
+  }
+  .ts-wrapper.single .ts-control:after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    margin-top: -3px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px 5px 0 5px;
+    border-color: #808080 transparent transparent transparent;
+  }
+  .ts-wrapper.single .ts-control.dropdown-active:after {
+    margin-top: -4px;
+    border-width: 0 5px 5px 5px;
+    border-color: transparent transparent #808080 transparent;
+  }
+  .ts-wrapper.rtl.single .ts-control:after {
+    left: 15px;
+    right: auto;
+  }
+  .ts-wrapper.rtl .ts-control > input {
+    margin: 0 4px 0 -2px !important;
+  }
+  .ts-wrapper .ts-control.disabled {
+    opacity: 0.5;
+    background-color: #fafafa;
+  }
+  .ts-wrapper + select.ts-hidden-accessible,
+  select.ts-hidden-accessible {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+  // }}}
+  // {{{ richtext
+  .input-richtext .textarea,
+  .input-richtext .textarea-content,
+  .input-richtext textarea {
+    min-height: 10em;
+    margin-bottom: 0.3em;
+  }
+  .input-richtext .textarea {
+    position: relative;
+    padding: 0.2em;
+    .textarea-content {
+      margin-bottom: 0;
+      &:focus {
+        outline: none;
+      }
+    }
+    // the editor view itself — the wrapping and the focus outline the
+    // php htmlform stylesheet set on the prosemirror view
+    .ProseMirror {
+      outline: none;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    h1, h2, h3, h4, h5, h6, li, dt, dd, p {
+      font-size: 1em !important;
+      line-height: 1.5em;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      position: relative;
+      font-weight: bold;
+      color: #555555;
+    }
+    h1::after, h2::after, h3::after, h4::after, h5::after, h6::after {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: 0;
+      opacity: 0.5;
+    }
+    h1::after { content: "h1"; }
+    h2::after { content: "h2"; }
+    blockquote {
+      border-left: 0.2em solid;
+      padding-left: 1em;
+      margin-top: 1em;
+      margin-bottom: 1em;
+    }
+  }
+  // }}}
+  // {{{ combobox skin
+  // DpSingleInput/DpMultipleInput with skin="combobox" render the
+  // DpCombobox control in place of the select: a text input with a
+  // dropdown list, chips for the picked options in the multiple mode.
+  // The markup is spans and one input — the field wrapper is a p
+  // (phrasing content only) and the control sits inside a label (also
+  // phrasing only); the a11y roles carry the semantics. The look mirrors
+  // the tom-select dropdown (same default colors).
+  //
+  // The wrapper takes the place of the select in the field layout:
+  // inline-block next to the floated label, the width the layouts give
+  // the inputs.
+  .depage-combobox {
+    position: relative;
+    display: inline-block;
+    width: 66.6667%;
+    font-size: 1em;
+    vertical-align: top;
+  }
+  // the control box — the same box the inputs get (border, background),
+  // the right padding leaves room for the arrow — kept as tight as the
+  // arrow needs, so the text area comes as close to the right border as
+  // the text inputs'
+  .depage-combobox-control {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    border: 1px solid var(--depage-form-border-color);
+    border-radius: var(--depage-form-border-radius);
+    background-color: var(--depage-form-input-background);
+    padding: var(--depage-form-control-padding);
+    padding-right: 1.4em; /* room for the arrow */
+    /* the search input takes its font (incl. the line-height) from here
+       via font: inherit — the control carries the knob so the combobox
+       height follows it like the text inputs' */
+    line-height: var(--depage-form-control-line-height);
+    cursor: text;
+    &:focus-within {
+      border-color: var(--depage-form-border-color-focus);
+    }
+  }
+  .depage-combobox.disabled .depage-combobox-control {
+    opacity: 0.4;
+    cursor: default;
+  }
+  // the chips of the picked options (multiple mode) — the tom-select
+  // item look; the contents display lets the chips wrap with the input
+  .depage-combobox-chips {
+    display: contents;
+  }
+  .depage-combobox-chip {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 3px 3px 0;
+    padding: 2px 6px;
+    background: rgb(90%, 90%, 90%);
+    color: var(--depage-form-text-color);
+  }
+  .depage-combobox-remove {
+    margin-left: 0.3em;
+    padding: 0 0.15em;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    &:hover {
+      color: var(--depage-form-error-color);
+    }
+  }
+  .depage-combobox.disabled .depage-combobox-remove {
+    cursor: default;
+    &:hover {
+      color: inherit;
+    }
+  }
+  // the search input — borderless inside the control; the nested
+  // selector beats the width lists of the label layouts
+  .depage-combobox .depage-combobox-search {
+    flex: 1 1 6rem;
+    min-width: 4rem;
+    width: auto;
+    border: none;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    &:focus {
+      outline: none;
+    }
+  }
+  .depage-combobox:not(.multiple) .depage-combobox-search {
+    flex: 1 1 100%;
+  }
+  .depage-combobox-arrow {
+    position: absolute;
+    top: 50%;
+    right: 0.4em;
+    transform: translateY(-50%);
+    color: #555555;
+    pointer-events: none;
+  }
+  // }}}
+}
+
+// {{{ toolbar
+// The richtext format toolbar — teleported to the body by DpRichtext, so
+// it is not a child of the form and does not pick up the form's custom
+// properties; its colors stay literal.
+.depageEditorToolbar {
+  list-style: none;
+  position: absolute;
+  width: auto;
+  height: 1.8em;
+  left: 0;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  top: 0;
+  margin: 0;
+  padding: 0 0.54em;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.8);
+  color: #ffffff;
+  font-size: 1em;
+  border-radius: 0.54em;
+  li {
+    font-size: 1em;
+    margin: 0;
+    padding: 0 0.4em;
+    display: inline-block;
+    vertical-align: top;
+    line-height: 1.8em;
+    min-width: 1.8em;
+    height: 1.8em;
+    text-align: center;
+    cursor: pointer;
+    /*
+    border-bottom-width: 0.2em;
+    border-bottom-style: solid;
+    border-bottom-color: transparent;
+    */
+    &:before,
+    &:after {
+      display: none;
+    }
+    &:hover,
+    &.active {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+  }
+  .format-a {
+    text-decoration: underline;
+  }
+  .format-b {
+    font-weight: bold;
+  }
+  .format-i {
+    font-style: italic;
+  }
+  .format-u {
+    text-decoration: underline;
+  }
+  .format-s {
+    text-decoration: line-through;
+  }
+}
+// }}}
+
+// {{{ combobox dropdown
+// The combobox list teleports to the body and positions itself fixed
+// next to the control (placeDropdown), so no scrollable frame clips it;
+// it is no longer a child of the form, so these rules are not scoped
+// under .depage-form and do not pick up the form's custom properties —
+// the colors stay literal (the tom-select dropdown look). The z-index
+// follows the legacy tom-select dropdown (100000), above the dialogs and
+// panes. position/left/width/top and maxHeight come from the inline
+// style.
+.depage-combobox-options {
+  display: block;
+  z-index: 100000;
+  overflow-y: auto;
+  border: 1px solid #999999;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.depage-combobox-option {
+  display: block;
+  padding: 5px 8px;
+  color: #000000;
+  cursor: pointer;
+  &.active {
+    color: #000000;
+    background: #bbddff;
+  }
+  &.disabled {
+    opacity: 0.5;
+    cursor: default;
+    &.active {
+      background: transparent;
+    }
+  }
+}
+.depage-combobox-group {
+  display: block;
+  padding: 5px 8px 2px;
+  color: #303030;
+  background: #ffffff;
+  cursor: default;
+}
+.depage-combobox-empty {
+  display: block;
+  padding: 5px 8px;
+  color: #555555;
+  font-style: italic;
+}
+// }}}
+
+// vim:set ft=scss sw=2 sts=2 fdm=marker :
