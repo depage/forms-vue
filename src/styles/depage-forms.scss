@@ -216,6 +216,10 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   // {{{ input and label sizes
   .depage-label {
     display: block;
+    /* border-box — the layout gives the label a percentage width plus
+       padding; border-box keeps that width exact so label + control
+       add up to 100% and the control does not wrap below the float */
+    box-sizing: border-box;
     height: 1em;
     min-height: 1em;
     height: auto !important;
@@ -274,6 +278,10 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   textarea,
   .textarea,
   .ts-control {
+    /* border-box — the percentage widths include the control's padding
+       and border, so the 66.6667% control fits beside the 33.3333%
+       floated label (100% total) instead of wrapping below it */
+    box-sizing: border-box;
     width: 66.6667%;
     font-family: inherit;
     font-size: 1em;
@@ -765,7 +773,16 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
   }
   .input-richtext .textarea {
     position: relative;
-    padding: $depageControlPadding;
+    // inline-block so the editor flows beside the floated label of the
+    // labels-on-left layout, like the inline controls of the p-based
+    // fields do — a block div cannot sit beside a float and would
+    // overlap the label (the p-based rules do not reach this div)
+    display: inline-block;
+    vertical-align: top;
+    // the control padding lives on the editor (.tiptap) below, not on
+    // the wrapper: padding on the wrapper is dead space — it is outside
+    // the contenteditable, so clicking it does not focus the editor
+    padding: 0;
     .textarea-content {
       margin-bottom: 0;
       &:focus {
@@ -779,6 +796,16 @@ $depageControlPadding: var(--depage-form-control-padding-vertical, var(--depage-
       white-space: pre-wrap;
       word-wrap: break-word;
       overflow-wrap: break-word;
+    }
+    // the contenteditable view (tiptap prepends "tiptap" to the
+    // prosemirror classes) carries the control padding and the min
+    // height, so the whole box inside the border is the editable
+    // area — clicking anywhere in it focuses the editor, and the
+    // padding is part of the editor instead of dead wrapper space
+    .tiptap {
+      box-sizing: border-box;
+      min-height: 10em;
+      padding: $depageControlPadding;
     }
     h1, h2, h3, h4, h5, h6, li, dt, dd, p {
       font-size: 1em !important;

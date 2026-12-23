@@ -109,6 +109,16 @@ const textarea = ref('The form on the left reads its colors, borders and sizes f
 const errorField = ref('')
 const richtext = ref('<p>Richtext at the end of the form — its editor box follows the padding and colors too.</p>')
 
+// the layout switch — the class on the example form drives the field
+// layout for the whole set; the empty value is the default (labels on
+// the left), the others select the labels-on-* variants
+const layout = ref('')
+const layouts = [
+  { value: '', label: 'Labels left' },
+  { value: 'labels-on-right', label: 'Labels right' },
+  { value: 'labels-on-top', label: 'Labels top' },
+]
+
 const optionList = {
   'option one': 'Label one',
   'option two': 'Label two',
@@ -132,11 +142,26 @@ function colorInput(value: string): string {
       its own <code>depage-form</code> and keeps the library defaults.
     </p>
 
+    <div class="variables-toolbar">
+      <span class="variables-toolbar-label">Layout</span>
+      <button
+        v-for="option in layouts"
+        :key="option.label"
+        type="button"
+        class="variables-layout-button"
+        :class="{ active: layout === option.value }"
+        @click="layout = option.value"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+
     <div class="variables-layout">
-      <!-- the example form — the variables land on this element -->
+      <!-- the example form — the variables land on this element, and
+           the layout class drives the field layout for the whole set -->
       <DpForm
         name="variablesExample"
-        class="variables-target"
+        :class="'variables-target' + (layout ? ' ' + layout : '')"
         :style="varsStyle"
         submit-label=""
         @submit.prevent
@@ -247,6 +272,36 @@ function colorInput(value: string): string {
 </template>
 
 <style scoped>
+/* the layout switch above the example */
+.variables-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-bottom: 1.2em;
+}
+.variables-toolbar-label {
+  font-size: 0.85em;
+  font-weight: bold;
+  margin-right: 0.3em;
+}
+.variables-layout-button {
+  padding: 0.25em 0.7em;
+  border: 1px solid #999;
+  border-radius: 3px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.variables-layout-button:hover {
+  background: #eee;
+}
+.variables-layout-button.active {
+  background: #2f88d0;
+  border-color: #2f88d0;
+  color: #fff;
+}
 /* the example is wider than the demo shell's default column — the form
    itself is capped by --depage-form-max-width, the shell must not clip
    it */
