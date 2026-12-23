@@ -31,7 +31,7 @@ export interface DropdownStyle {
 }
 
 /** the gap between the control and the list */
-const GAP = 2
+const GAP = -1
 /** the list never grows taller than this (the stylesheet's cap) */
 const MAX_HEIGHT = 200
 /** below this many pixels of room the list is not usable — flip up */
